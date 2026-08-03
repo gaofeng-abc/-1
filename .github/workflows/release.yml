@@ -43,35 +43,7 @@ jobs:
         run: npm test
 
       - name: Create Windows packages
-        id: package
-        continue-on-error: true
         run: npm run dist
-
-      - name: Verify Windows release files
-        shell: pwsh
-        run: |
-          $version = '${{ steps.version.outputs.value }}'
-          $releaseDir = "release/$version"
-          $requiredFiles = @(
-            @{ Path = "$releaseDir/HK64S8x_C_IDE Setup $version.exe"; MinimumLength = 50MB },
-            @{ Path = "$releaseDir/HK64S8x_C_IDE Setup $version.exe.blockmap"; MinimumLength = 1KB },
-            @{ Path = "$releaseDir/HK64S8x_C_IDE $version.exe"; MinimumLength = 50MB }
-          )
-
-          if ('${{ steps.package.outcome }}' -eq 'failure') {
-            Write-Warning 'electron-builder returned an error after writing package output; validating artifacts before release.'
-          }
-
-          foreach ($requiredFile in $requiredFiles) {
-            if (-not (Test-Path -LiteralPath $requiredFile.Path)) {
-              throw "Required release file was not created: $($requiredFile.Path)"
-            }
-            $file = Get-Item -LiteralPath $requiredFile.Path
-            if ($file.Length -lt $requiredFile.MinimumLength) {
-              throw "Release file is incomplete: $($requiredFile.Path) ($($file.Length) bytes)"
-            }
-            Write-Host "$($file.Name): $($file.Length) bytes"
-          }
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
