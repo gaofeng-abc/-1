@@ -25,7 +25,7 @@ describe('Kun runtime staging script', () => {
     const script = readFileSync(resolve(process.cwd(), 'scripts/build-kun-runtime.cjs'), 'utf8');
 
     expect(script).toContain('kun-runtime-stage-v10');
-    expect(script).toContain('stageVersion = 10');
+    expect(script).toContain('stageVersion = 11');
     expect(script).toContain('ideHostRootDependencies');
     expect(script).toContain('kunServeDependencies');
     expect(script).toContain('pruneClaudeAgentSdkBinaries');

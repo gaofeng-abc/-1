@@ -34,7 +34,7 @@ const stageMarkerPath = join(stageRoot, '.kun-runtime-stage.json');
 const archivePath = join(buildRoot, 'Kun-0.2.23-runtime.zip');
 const archiveTempPath = `${archivePath}.tmp`;
 const archiveMarkerPath = join(buildRoot, '.kun-runtime-archive.json');
-const stageVersion = 10;
+const stageVersion = 11;
 
 // Only packages that ide-host.js + its shared main chunk still externalize.
 // Renderer UI deps are already bundled into out/renderer — do not reinstall them.
@@ -50,10 +50,10 @@ const ideHostRootDependencies = [
 ];
 
 // Minimal Kun HTTP serve dependencies (computer-use / jimp stay out of the installer).
+// SQLite is an optional index and falls back to JSONL when its native module is absent.
 const kunServeDependencies = [
   '@anthropic-ai/claude-agent-sdk',
   '@modelcontextprotocol/sdk',
-  'better-sqlite3',
   'diff',
   'proxy-agent',
   'zod'
@@ -212,11 +212,11 @@ function isStageCurrent() {
 function installProductionDependencies() {
   const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
-  // omit=optional skips the ~220MB Claude Agent SDK platform binary packages.
-  // Do NOT use --ignore-scripts here: better-sqlite3 needs its postinstall prebuild.
+  // Skip optional Claude binaries and native install hooks. Kun's SQLite index
+  // is intentionally omitted so the runtime uses its JSONL fallback instead.
   run(
     npmCommand,
-    ['install', '--omit=dev', '--omit=optional', '--no-audit', '--no-fund'],
+    ['install', '--omit=dev', '--omit=optional', '--ignore-scripts', '--no-audit', '--no-fund'],
     join(stagedKunRoot, 'kun')
   );
 
