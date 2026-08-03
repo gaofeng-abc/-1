@@ -1,0 +1,591 @@
+{
+  "chip_model": "HK64S8102",
+  "series": "HK64S8",
+  "package": "QFN20",
+  "description": "20脚QFN MCU，支持PA/PB双端口GPIO复用、PWM、BLDC、触摸按键、DAC、PGA、比较/电机控制、WDT、OPTION字配置，适用于动态UI参数配置与寄存器初始化代码生成",
+  "pin_count": 20,
+  "memory": {
+    "sfr_range": {
+      "start": "0x00H",
+      "end": "0x7FH",
+      "description": "特殊功能寄存器区"
+    },
+    "sram_range": {
+      "start": "0x80H",
+      "end": "0xBFH",
+      "description": "数据RAM区"
+    },
+    "option_range": {
+      "start": "0x00H",
+      "end": "0x7FH",
+      "description": "OPTION选项字地址区"
+    },
+    "code_range": {
+      "start": "0x0000H",
+      "end": "0x03FFH",
+      "description": "MTP程序空间（2KB）"
+    },
+    "mtp_size_bytes": 2048
+  },
+  "pins": [
+    {
+      "number": 1,
+      "name": "PB4",
+      "type": "gpio",
+      "functions": [
+        "GPIO"
+      ],
+      "default_function": "GPIO",
+      "description": "通用IO"
+    },
+    {
+      "number": 2,
+      "name": "PB3",
+      "type": "gpio",
+      "functions": [
+        "GPIO",
+        "LED"
+      ],
+      "default_function": "GPIO",
+      "description": "通用IO/LED输出"
+    },
+    {
+      "number": 3,
+      "name": "PB2",
+      "type": "gpio",
+      "functions": [
+        "GPIO",
+        "DAC2"
+      ],
+      "default_function": "GPIO",
+      "description": "通用IO/DAC2输出"
+    },
+    {
+      "number": 4,
+      "name": "PB1",
+      "type": "gpio",
+      "functions": [
+        "GPIO",
+        "DAC1"
+      ],
+      "default_function": "GPIO",
+      "description": "通用IO/DAC1输出"
+    },
+    {
+      "number": 5,
+      "name": "PB0",
+      "type": "gpio",
+      "functions": [
+        "GPIO",
+        "DAC0"
+      ],
+      "default_function": "GPIO",
+      "description": "通用IO/DAC0输出"
+    },
+    {
+      "number": 6,
+      "name": "PA4",
+      "type": "gpio",
+      "functions": [
+        "GPIO",
+        "PWM4",
+        "SPS0",
+        "BLDC4",
+        "CKY1",
+        "TKY4",
+        "WC3",
+        "PW1B"
+      ],
+      "default_function": "GPIO",
+      "description": "通用IO/PWM4/SPS0/BLDC4/触摸按键复用"
+    },
+    {
+      "number": 7,
+      "name": "PA3",
+      "type": "gpio",
+      "functions": [
+        "GPIO",
+        "PWM3",
+        "DIC",
+        "LDO/ILD",
+        "PMOS",
+        "BLDC3",
+        "CKY0",
+        "TKY3",
+        "STP3",
+        "WC2",
+        "PW0B"
+      ],
+      "default_function": "GPIO",
+      "description": "通用IO/PWM3/PMOS/LDO/BLDC3/触摸按键复用"
+    },
+    {
+      "number": 8,
+      "name": "PA2",
+      "type": "gpio",
+      "functions": [
+        "GPIO",
+        "PWM2",
+        "PGA2",
+        "PMOS",
+        "BLDC2",
+        "TKY2",
+        "STP2",
+        "PW2"
+      ],
+      "default_function": "GPIO",
+      "description": "通用IO/PWM2/PGA2/PMOS/BLDC2/触摸按键复用"
+    },
+    {
+      "number": 9,
+      "name": "PA1",
+      "type": "gpio",
+      "functions": [
+        "GPIO",
+        "PWM1",
+        "PGA1",
+        "BLDC1",
+        "TKY1",
+        "STP1",
+        "WC1",
+        "PW1"
+      ],
+      "default_function": "GPIO",
+      "description": "通用IO/PWM1/PGA1/BLDC1/触摸按键复用"
+    },
+    {
+      "number": 10,
+      "name": "PA0",
+      "type": "gpio",
+      "functions": [
+        "GPIO",
+        "PWM0",
+        "PGA0",
+        "BLDC0",
+        "TKY0",
+        "STP0",
+        "WC0",
+        "PW0"
+      ],
+      "default_function": "GPIO",
+      "description": "通用IO/PWM0/PGA0/BLDC0/触摸按键复用"
+    },
+    {
+      "number": 11,
+      "name": "SIO",
+      "type": "special",
+      "functions": [
+        "SIO"
+      ],
+      "default_function": "SIO",
+      "description": "烧录与调试单线接口"
+    },
+    {
+      "number": 12,
+      "name": "PA7",
+      "type": "gpio",
+      "functions": [
+        "GPIO",
+        "VLD0",
+        "SPS3",
+        "LIM1"
+      ],
+      "default_function": "GPIO",
+      "description": "通用IO/VLD0/SPS3/LIM1复用"
+    },
+    {
+      "number": 13,
+      "name": "PA6",
+      "type": "gpio",
+      "functions": [
+        "GPIO",
+        "T0/T1",
+        "VLD1",
+        "NMOS",
+        "SPS2",
+        "LIM0"
+      ],
+      "default_function": "GPIO",
+      "description": "通用IO/T0或T1输入/VLD1/NMOS/SPS2/LIM0复用"
+    },
+    {
+      "number": 14,
+      "name": "PA5",
+      "type": "gpio",
+      "functions": [
+        "GPIO",
+        "PWM5",
+        "PW2B",
+        "NMOS",
+        "SPS1",
+        "BLDC5",
+        "CKY2",
+        "TKY5"
+      ],
+      "default_function": "GPIO",
+      "description": "通用IO/PWM5/NMOS/SPS1/BLDC5/触摸按键复用"
+    },
+    {
+      "number": 15,
+      "name": "GND",
+      "type": "power",
+      "functions": [
+        "GND"
+      ],
+      "default_function": "GND",
+      "description": "地"
+    },
+    {
+      "number": 16,
+      "name": "VDD",
+      "type": "power",
+      "functions": [
+        "VDD"
+      ],
+      "default_function": "VDD",
+      "description": "电源输入"
+    },
+    {
+      "number": 17,
+      "name": "PB7",
+      "type": "gpio",
+      "functions": [
+        "GPIO"
+      ],
+      "default_function": "GPIO",
+      "description": "通用IO"
+    },
+    {
+      "number": 18,
+      "name": "PB6",
+      "type": "gpio",
+      "functions": [
+        "GPIO"
+      ],
+      "default_function": "GPIO",
+      "description": "通用IO"
+    },
+    {
+      "number": 19,
+      "name": "PB5",
+      "type": "gpio",
+      "functions": [
+        "GPIO"
+      ],
+      "default_function": "GPIO",
+      "description": "通用IO"
+    },
+    {
+      "number": 20,
+      "name": "NC",
+      "type": "special",
+      "functions": [
+        "NC"
+      ],
+      "default_function": "NC",
+      "description": "未连接引脚"
+    }
+  ],
+  "colors": {
+    "unconfigured": "#9ca3af",
+    "configured": "#22c55e",
+    "conflict": "#ef4444",
+    "warning": "#f59e0b",
+    "power": "#3b82f6",
+    "special": "#8b5cf6"
+  },
+  "peripherals": {
+    "clock": {
+      "name": "系统时钟",
+      "source_options": [
+        "IHRC",
+        "ILRC"
+      ],
+      "main_div_options": [
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "t0_div_options": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "t1_div_options": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "t2_div_options": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64,
+        128
+      ],
+      "wdt_div_options": [
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048
+      ],
+      "register_map": {
+        "sck_ps": "SCK_PS",
+        "t0_ps": "T0_PS",
+        "t1_ps": "T1_PS",
+        "t2_ps": "T2_PS",
+        "wdt_ps": "WDT_PS"
+      }
+    },
+    "interrupt": {
+      "name": "中断控制",
+      "register_map": {
+        "iw1e": "IW1E",
+        "iw2e": "IW2E"
+      }
+    },
+    "gpio": {
+      "name": "GPIO",
+      "ports": [
+        "PA",
+        "PB"
+      ],
+      "mode_options": [
+        "浮空输入",
+        "带上拉输入",
+        "带下拉输入",
+        "推挽输出",
+        "开漏输出"
+      ],
+      "registers": [
+        "PA_PPU",
+        "PA_PPD",
+        "PA_POD",
+        "PA_INS",
+        "PA_POE",
+        "PA_PCE",
+        "PA_PIO",
+        "PA_IOS",
+        "PB_PPU",
+        "PB_PPD",
+        "PB_POD",
+        "PB_INS",
+        "PB_POE",
+        "PB_PCE",
+        "PB_PIO"
+      ],
+      "register_map": {
+        "pu": "PA_PPU",
+        "pd": "PA_PPD",
+        "od": "PA_POD",
+        "ins": "PA_INS",
+        "oe": "PA_POE",
+        "pce": "PA_PCE",
+        "data": "PA_PIO",
+        "ios": "PA_IOS"
+      },
+      "port_register_map": {
+        "PA": "PA",
+        "PB": "PB"
+      }
+    },
+    "timer": {
+      "name": "定时器",
+      "T0": {
+        "enabled": true,
+        "mode_options": [
+          "timer",
+          "counter"
+        ],
+        "time_ms_range": {
+          "min": 0.0625,
+          "max": 500.0
+        }
+      },
+      "register_map": {
+        "t0_ctr": "T0_CTR",
+        "t0_ovr": "T0_OVR"
+      }
+    },
+    "pwm": {
+      "name": "PWM",
+      "channels": [
+        "PWM0",
+        "PWM1",
+        "PWM2",
+        "PWM3",
+        "PWM4",
+        "PWM5"
+      ],
+      "pins": [
+        "PA0",
+        "PA1",
+        "PA2",
+        "PA3",
+        "PA4",
+        "PA5"
+      ],
+      "freq_range": {
+        "min": 1,
+        "max": 8000000
+      },
+      "duty_range": {
+        "min": 0,
+        "max": 100
+      },
+      "register_map": {
+        "period_low": "T1OVL",
+        "period_high": "T1OVH",
+        "ch0_duty_low": "T1D0L",
+        "ch0_duty_high": "T1D0H",
+        "ch1_duty_low": "T1D1L",
+        "ch1_duty_high": "T1D1H",
+        "ch2_duty_low": "T1D2L",
+        "ch2_duty_high": "T1D2H"
+      }
+    },
+    "adc": {
+      "name": "ADC",
+      "channels": [
+        0
+      ],
+      "pins": [
+        "PA6"
+      ],
+      "mode_options": [
+        "single",
+        "continuous"
+      ]
+    },
+    "dac": {
+      "name": "DAC",
+      "channels": [
+        "DAC0",
+        "DAC1",
+        "DAC2"
+      ],
+      "pins": [
+        "PB0",
+        "PB1",
+        "PB2"
+      ]
+    },
+    "touch": {
+      "name": "触摸按键",
+      "channels": [
+        "TKY0",
+        "TKY1",
+        "TKY2",
+        "TKY3",
+        "TKY4",
+        "TKY5"
+      ],
+      "pins": [
+        "PA0",
+        "PA1",
+        "PA2",
+        "PA3",
+        "PA4",
+        "PA5"
+      ]
+    },
+    "wdt": {
+      "name": "看门狗",
+      "prescaler_options": [
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024,
+        2048
+      ],
+      "register_map": {
+        "ctr": "WDT_CTR",
+        "ovr": "WDT_OVR"
+      },
+      "register_range": {
+        "min": 1,
+        "max": 65535
+      }
+    }
+  },
+  "registers": {
+    "sfr_core": [
+      "SCK_PS",
+      "T0_PS",
+      "T1_PS",
+      "T2_PS",
+      "WDT_PS",
+      "IW1E",
+      "IW2E",
+      "T0_CTR",
+      "T0_OVR",
+      "WDT_CTR",
+      "WDT_OVR"
+    ],
+    "gpio": [
+      "PA_PPU",
+      "PA_PPD",
+      "PA_POD",
+      "PA_INS",
+      "PA_POE",
+      "PA_PCE",
+      "PA_PIO",
+      "PA_IOS",
+      "PB_PPU",
+      "PB_PPD",
+      "PB_POD",
+      "PB_INS",
+      "PB_POE",
+      "PB_PCE",
+      "PB_PIO"
+    ],
+    "pwm_t1": [
+      "T1OVL",
+      "T1OVH",
+      "T1D0L",
+      "T1D0H",
+      "T1D1L",
+      "T1D1H",
+      "T1D2L",
+      "T1D2H"
+    ]
+  },
+  "option": {
+    "bytes": [
+      "OPT_LVR",
+      "OPT_OSC16M",
+      "OPT_OSC8M",
+      "OPT_LP",
+      "OPT_FEN",
+      "OPT_MAS",
+      "OPT_MAE",
+      "OPT_MAT",
+      "OPT_IR1SEL",
+      "OPT_IR2SEL",
+      "OPT_OSC128K"
+    ],
+    "notes": "OPTION字节用于上电默认行为及功能映射，需由烧录工具统一写入"
+  }
+}

@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Build and package output
+out/
+dist/
+/release/
+/build/kun-runtime-stage/
+examples/*/build/
+*.tsbuildinfo
+
+# Local run, test, and tool artifacts
+.codex/
+.codex-run/
+.agents/
+.superpowers/
+.cache/
+.vite/
+.electron-gyp/
+coverage/
+Kun-0.2.23/.kunsdd/
+*.log
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.p12
+*.p8
+*.pem
+*.key
+*.mobileprovision
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

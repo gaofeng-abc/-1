@@ -1,0 +1,45 @@
+{
+  "version": 2,
+  "name": "HK64S8x_Blink_C",
+  "target": {
+    "series": "HK64S8",
+    "mcu": "HK64S8101"
+  },
+  "files": [
+    {
+      "path": "src/main.c",
+      "type": "c",
+      "role": "main"
+    },
+    {
+      "path": "include/hk64s8x.h",
+      "type": "header",
+      "role": "include"
+    }
+  ],
+  "includePaths": [
+    "include"
+  ],
+  "defines": {
+    "F_CPU": "16000000",
+    "USE_GPIO_BLINK": "1"
+  },
+  "build": {
+    "buildPath": "build",
+    "outputFormat": "BIN + HEX + MAP",
+    "generateListFile": true,
+    "generateSymbolTable": true,
+    "warningLevel": "normal",
+    "optimization": "size"
+  },
+  "debug": {
+    "simulator": "software",
+    "enableBreakpoints": true,
+    "enableRegisterWatch": true
+  },
+  "flash": {
+    "comPort": "",
+    "baudRate": 115200,
+    "programOptionAfterMtp": false
+  }
+}

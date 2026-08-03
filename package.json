@@ -1,0 +1,80 @@
+{
+  "name": "hk64s8x-c-compiler-ide",
+  "productName": "HK64S8x_C_IDE",
+  "version": "0.0.45",
+  "private": true,
+  "type": "module",
+  "description": "Electron + React + TypeScript IDE for HK64S8x C/ASM development.",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "node scripts/run-utf8.cjs npm run check:encoding && node scripts/run-utf8.cjs tsc --noEmit && node scripts/run-utf8.cjs electron-vite build",
+    "build:kun-runtime": "node scripts/build-kun-runtime.cjs",
+    "check:encoding": "node scripts/check-encoding.cjs",
+    "dist": "node scripts/run-utf8.cjs npm run build && node scripts/run-utf8.cjs npm run build:kun-runtime && node scripts/run-utf8.cjs electron-builder --win --x64",
+    "dist:fast": "node scripts/run-utf8.cjs electron-vite build && node scripts/run-utf8.cjs npm run build:kun-runtime && node scripts/run-utf8.cjs electron-builder --win --x64",
+    "cli": "node out/main/cli.js",
+    "smoke:runtime": "node scripts/run-utf8.cjs electron .codex-run/keil-mdk-runtime-check.cjs",
+    "test": "node scripts/run-utf8.cjs vitest run",
+    "test:watch": "vitest",
+    "typecheck": "node scripts/run-utf8.cjs tsc --noEmit"
+  },
+  "build": {
+    "appId": "com.hk64s8x.compiler.ide",
+    "productName": "HK64S8x_C_IDE",
+    "directories": {
+      "output": "release/0.0.45"
+    },
+    "compression": "maximum",
+    "afterPack": "scripts/after-pack.cjs",
+    "files": [
+      "out/**/*",
+      "docs/user-manual.md",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build/Kun-0.2.23-runtime.zip",
+        "to": "Kun-0.2.23-runtime.zip"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": true,
+      "allowElevation": true,
+      "include": "build/installer.nsh"
+    }
+  },
+  "dependencies": {
+    "serialport": "^13.0.0"
+  },
+  "devDependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron-store": "^10.1.0",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "electron-vite": "^2.3.0",
+    "lucide-react": "^0.468.0",
+    "monaco-editor": "^0.52.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.8",
+    "zod": "^3.24.1",
+    "zustand": "^5.0.2"
+  }
+}

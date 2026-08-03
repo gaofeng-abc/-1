@@ -1,0 +1,36 @@
+* text=auto
+
+*.c text eol=lf
+*.h text eol=lf
+*.inc text eol=lf
+*.asm text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.cjs text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.nsh text eol=lf
+*.plist text eol=lf
+
+*.bin binary
+*.hex binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.xlsx binary
+*.pdf binary
+*.asar binary
+*.gz binary
+*.zip binary
+*.7z binary
+*.exe binary
+*.dll binary
+*.node binary

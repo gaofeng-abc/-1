@@ -1,0 +1,33 @@
+{
+  "chip_model": "HK64S103",
+  "series": "HK64S10X",
+  "description": "HK64S103 core limits from the bundled HK8S8110X SDK target. Package and pin count require production-datasheet confirmation.",
+  "profile_status": "core-memory-confirmed-package-pending",
+  "reference_target": "HK8S8110X",
+  "memory": {
+    "sfr_range": {
+      "start": "0x0000H",
+      "end": "0x007FH",
+      "description": "128-byte special-function-register space"
+    },
+    "sram_range": {
+      "start": "0x0080H",
+      "end": "0x00BFH",
+      "description": "64-byte general-purpose RAM"
+    },
+    "code_range": {
+      "start": "0x0000H",
+      "end": "0x03FFH",
+      "description": "1K x 16-bit MTP program words"
+    },
+    "mtp_size_bytes": 2048
+  },
+  "core": {
+    "instruction_width_bits": 16,
+    "pc_width_bits": 10,
+    "hardware_stack_depth": 6,
+    "default_clock_hz": 16000000,
+    "reset_vector": "0x0000H",
+    "interrupt_vector": "0x0008H"
+  }
+}

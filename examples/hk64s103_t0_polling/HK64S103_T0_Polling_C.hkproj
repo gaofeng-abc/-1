@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "name": "HK64S103_T0_Polling_C",
+  "target": {
+    "series": "HK64S8",
+    "mcu": "HK64S103"
+  },
+  "files": [
+    {
+      "path": "src/main.c",
+      "type": "c",
+      "role": "main"
+    }
+  ],
+  "includePaths": [],
+  "defines": {},
+  "build": {
+    "buildPath": "build",
+    "outputFormat": "BIN + HEX + MAP",
+    "generateListFile": true,
+    "generateSymbolTable": true,
+    "labelsCaseSensitive": true,
+    "warningLevel": "normal",
+    "optimization": "size",
+    "outputFiles": {
+      "bin": true,
+      "hex": true,
+      "lst": true,
+      "map": true,
+      "lib": false,
+      "asm": true
+    }
+  },
+  "debug": {
+    "simulator": "hardware",
+    "enableBreakpoints": true,
+    "enableRegisterWatch": true,
+    "command": "hardware-debug",
+    "arguments": ""
+  },
+  "flash": {
+    "comPort": "",
+    "baudRate": 115200,
+    "stopBits": 1,
+    "parity": "none",
+    "portMode": "auto",
+    "timeoutMs": 300,
+    "retryCount": 3,
+    "requireHandshake": false,
+    "resetBeforeMtp": false,
+    "verifyAfterMtp": true,
+    "staleBuildPolicy": "block",
+    "programOptionAfterMtp": false
+  }
+}

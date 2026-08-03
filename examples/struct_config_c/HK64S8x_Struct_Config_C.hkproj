@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "name": "HK64S8x_Struct_Config_C",
+  "target": {
+    "series": "HK64S8",
+    "mcu": "HK64S8101"
+  },
+  "files": [
+    {
+      "path": "src/main.c",
+      "type": "c",
+      "role": "main"
+    }
+  ],
+  "includePaths": [
+    "include"
+  ],
+  "defines": {},
+  "build": {
+    "buildPath": "build",
+    "outputFormat": "BIN + HEX + MAP",
+    "generateListFile": true,
+    "generateSymbolTable": true,
+    "warningLevel": "normal",
+    "optimization": "none"
+  },
+  "debug": {
+    "simulator": "software",
+    "enableBreakpoints": true,
+    "enableRegisterWatch": true
+  },
+  "flash": {
+    "comPort": "",
+    "baudRate": 115200,
+    "stopBits": 1,
+    "parity": "none",
+    "programOptionAfterMtp": false
+  }
+}

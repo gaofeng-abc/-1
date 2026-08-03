@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: file: blob:; font-src 'self' data:; connect-src 'self' http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*;"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kun</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        min-width: 100%;
+        min-height: 100%;
+        background: #f8fcff;
+      }
+
+      #kun-startup-shell {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: grid;
+        place-items: center;
+        background: #f8fcff;
+        color: #18324a;
+        font-family: "Segoe UI", Arial, sans-serif;
+      }
+
+      .kun-startup-content {
+        display: grid;
+        justify-items: center;
+        gap: 14px;
+      }
+
+      .kun-startup-spinner {
+        width: 34px;
+        height: 34px;
+        border: 3px solid #b8dcf5;
+        border-top-color: #1597e5;
+        border-radius: 50%;
+        animation: kun-startup-spin 0.8s linear infinite;
+      }
+
+      .kun-startup-title {
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .kun-startup-detail {
+        color: #5e7890;
+        font-size: 13px;
+      }
+
+      @keyframes kun-startup-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="kun-startup-shell" role="status" aria-live="polite">
+      <div class="kun-startup-content">
+        <div class="kun-startup-spinner" aria-hidden="true"></div>
+        <div class="kun-startup-title">Opening Kun AI</div>
+        <div class="kun-startup-detail">Loading your programming workspace...</div>
+      </div>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,1771 @@
+{
+  "instructions": {
+    "NOP": {
+      "mnemonic": "NOP",
+      "asm_syntax": "NOP",
+      "operands": "",
+      "operand_pattern": [],
+      "word_bits": 16,
+      "opcode_pattern": "0000 0000 00000000",
+      "mask_hex": "0xFFFF",
+      "value_hex": "0X0000",
+      "cycles": "1",
+      "flags_affected": "",
+      "notes": ""
+    },
+    "ADD": {
+      "mnemonic": "ADD",
+      "asm_syntax": "ADD A,#K",
+      "operands": "k8",
+      "operand_pattern": ["A","#K"],
+      "word_bits": 16,
+      "opcode_pattern": "0001 0000 kkkkkkkk",
+      "mask_hex": "0XFF00",
+      "value_hex": "0x1000",
+      "cycles": "1",
+      "flags_affected": "C,DC,Z,OV",
+      "notes": "A ← A+K"
+    },
+    "ADDR": {
+      "mnemonic": "ADDR",
+      "asm_syntax": "ADDR A,R",
+      "operands": "r8",
+      "operand_pattern": ["A","R"],
+      "word_bits": 16,
+      "opcode_pattern": "0001 0010 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X1200",
+      "cycles": "1",
+      "flags_affected": "C,DC,Z,OV",
+      "notes": "R ← A+R"
+    },
+    "ADDC": {
+      "mnemonic": "ADDC",
+      "asm_syntax": "ADDC A,R",
+      "operands": "r8",
+      "operand_pattern": ["A","R"],
+      "word_bits": 16,
+      "opcode_pattern": "0001 0011 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X1300",
+      "cycles": "1",
+      "flags_affected": "C,DC,Z,OV",
+      "notes": "A ← A+R+C"
+    },
+    "ADDCR": {
+      "mnemonic": "ADDCR",
+      "asm_syntax": "ADDCR A,R",
+      "operands": "r8",
+      "operand_pattern": ["A","R"],
+      "word_bits": 16,
+      "opcode_pattern": "0001 0100 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X1400",
+      "cycles": "1",
+      "flags_affected": "C,DC,Z,OV",
+      "notes": "R ← A+R+C"
+    },
+    "SUB": {
+      "mnemonic": "SUB",
+      "asm_syntax": "SUB A,#K",
+      "operands": "k8",
+      "operand_pattern": ["A","#K"],
+      "word_bits": 16,
+      "opcode_pattern": "0010 0000 kkkkkkkk",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X2000",
+      "cycles": "1",
+      "flags_affected": "C,DC,Z,OV",
+      "notes": "A ← A-K"
+    },
+    "SUBR": {
+      "mnemonic": "SUBR",
+      "asm_syntax": "SUBR A,R",
+      "operands": "r8",
+      "operand_pattern": ["A","R"],
+      "word_bits": 16,
+      "opcode_pattern": "0010 0010 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X2200",
+      "cycles": "1",
+      "flags_affected": "C,DC,Z,OV",
+      "notes": "R ← A-R"
+    },
+    "SUBC": {
+      "mnemonic": "SUBC",
+      "asm_syntax": "SUBC A,R",
+      "operands": "r8",
+      "operand_pattern": ["A","R"],
+      "word_bits": 16,
+      "opcode_pattern": "0010 0011 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X2300",
+      "cycles": "1",
+      "flags_affected": "C,DC,Z,OV",
+      "notes": "A ← A-R-C"
+    },
+    "SUBCR": {
+      "mnemonic": "SUBCR",
+      "asm_syntax": "SUBCR A,R",
+      "operands": "r8",
+      "operand_pattern": ["A","R"],
+      "word_bits": 16,
+      "opcode_pattern": "0010 0100 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X2400",
+      "cycles": "1",
+      "flags_affected": "C,DC,Z,OV",
+      "notes": "R ← A-R-C"
+    },
+    "AND": {
+      "mnemonic": "AND",
+      "asm_syntax": "AND A,#K",
+      "operands": "k8",
+      "operand_pattern": ["A","#K"],
+      "word_bits": 16,
+      "opcode_pattern": "0011 0000 kkkkkkkk",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X3000",
+      "cycles": "1",
+      "flags_affected": "Z",
+      "notes": "A ← A & K "
+    },
+    "ANDR": {
+      "mnemonic": "ANDR",
+      "asm_syntax": "ANDR A,R",
+      "operands": "r8",
+      "operand_pattern": ["A","R"],
+      "word_bits": 16,
+      "opcode_pattern": "0011 0010 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X3200",
+      "cycles": "1",
+      "flags_affected": "Z",
+      "notes": "R ← A & R "
+    },
+    "CLR": {
+      "mnemonic": "CLR",
+      "asm_syntax": "CLR R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": " 0011 0011 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X3300",
+      "cycles": "1",
+      "flags_affected": "",
+      "notes": "R ← 00"
+    },
+    "SET": {
+      "mnemonic": "SET",
+      "asm_syntax": "SET R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0011 0100 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X3400",
+      "cycles": "1",
+      "flags_affected": "",
+      "notes": "R ← FF"
+    },
+    "CPL": {
+      "mnemonic": "CPL",
+      "asm_syntax": "CPL R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0011 0101 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X3500",
+      "cycles": "1",
+      "flags_affected": "Z",
+      "notes": "A ← -(R)"
+    },
+    "CPLR": {
+      "mnemonic": "CPLR",
+      "asm_syntax": "CPLR R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0011 0110 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X3600",
+      "cycles": "1",
+      "flags_affected": "Z",
+      "notes": "R ← -(R) "
+    },
+    "OR": {
+      "mnemonic": "OR",
+      "asm_syntax": "OR A,#K",
+      "operands": "k8",
+      "operand_pattern": ["A","#K"],
+      "word_bits": 16,
+      "opcode_pattern": "0100 0000 kkkkkkkk",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X4000",
+      "cycles": "1",
+      "flags_affected": "Z",
+      "notes": "A ← A | K "
+    },
+    "ORR": {
+      "mnemonic": "ORR",
+      "asm_syntax": "ORR A,R",
+      "operands": "r8",
+      "operand_pattern": ["A","R"],
+      "word_bits": 16,
+      "opcode_pattern": "0100 0010 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X4200",
+      "cycles": "1",
+      "flags_affected": "Z",
+      "notes": "R ← A | R"
+    },
+    "XOR": {
+      "mnemonic": "XOR",
+      "asm_syntax": "XOR A,#K",
+      "operands": "k8",
+      "operand_pattern": ["A","#K"],
+      "word_bits": 16,
+      "opcode_pattern": "0100 0011 kkkkkkkk",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X4300",
+      "cycles": "1",
+      "flags_affected": "Z",
+      "notes": "A ← A ^ K"
+    },
+    "XORR": {
+      "mnemonic": "XORR",
+      "asm_syntax": "XORR A,R",
+      "operands": "r8",
+      "operand_pattern": ["A","R"],
+      "word_bits": 16,
+      "opcode_pattern": "0100 0101 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X4500",
+      "cycles": "1",
+      "flags_affected": "Z",
+      "notes": "R ← A ^ R"
+    },
+    "BCLR": {
+      "mnemonic": "BCLR",
+      "asm_syntax": "BCLR R,b",
+      "operands": "r8,b",
+      "operand_pattern": ["R","b"],
+      "word_bits": 16,
+      "opcode_pattern": "0100 1bbb rrrrrrrr",
+      "mask_hex": "0XF800",
+      "value_hex": "0X4800",
+      "cycles": "1",
+      "flags_affected": "",
+      "notes": "R[b] ← 0"
+    },
+    "INC": {
+      "mnemonic": "INC",
+      "asm_syntax": "INC R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0101 0000 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X5000",
+      "cycles": "1",
+      "flags_affected": "Z",
+      "notes": "A ← R + 1"
+    },
+    "INCR": {
+      "mnemonic": "INCR",
+      "asm_syntax": "INCR R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0101 0001 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X5100",
+      "cycles": "1",
+      "flags_affected": "Z",
+      "notes": "R ← R + 1"
+    },
+    "INCSZ": {
+      "mnemonic": "INCSZ",
+      "asm_syntax": "INCSZ R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0101 0010 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X5200",
+      "cycles": "1or2",
+      "flags_affected": "",
+      "notes": "A ← R+1 ,IF A = 0 THEN SKIP"
+    },
+    "INCSZR": {
+      "mnemonic": "INCSZR",
+      "asm_syntax": "INCSZR R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0101 0011 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X5300",
+      "cycles": "1or2",
+      "flags_affected": "",
+      "notes": "R ← R+1 ,IF R = 0 THEN SKIP"
+    },
+    "DEC": {
+      "mnemonic": "DEC",
+      "asm_syntax": "DEC R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0101 0100 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X5400",
+      "cycles": "1",
+      "flags_affected": "Z",
+      "notes": "A ←R - 1"
+    },
+    "DECR": {
+      "mnemonic": "DECR",
+      "asm_syntax": "DECR R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0101 0101 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X5500",
+      "cycles": "1",
+      "flags_affected": "Z",
+      "notes": "R ←R - 1"
+    },
+    "DECSZ": {
+      "mnemonic": "DECSZ",
+      "asm_syntax": "DECSZ R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0101 0110 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X5600",
+      "cycles": "1or2",
+      "flags_affected": "",
+      "notes": "A ← R-1 ,IF A = 0 THEN SKIP"
+    },
+    "DECSZR": {
+      "mnemonic": "DECSZR",
+      "asm_syntax": "DECSZR R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0101 0111 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X5700",
+      "cycles": "1or2",
+      "flags_affected": "",
+      "notes": "R ← R-1 ,IF R = 0 THEN SKIP"
+    },
+    "BSET": {
+      "mnemonic": "BSET",
+      "asm_syntax": "BSET R,b",
+      "operands": "r8,b",
+      "operand_pattern": ["R","b"],
+      "word_bits": 16,
+      "opcode_pattern": "0101 1bbb rrrrrrrr",
+      "mask_hex": "0XF800",
+      "value_hex": "0X5800",
+      "cycles": "1",
+      "flags_affected": "",
+      "notes": "R[b] ← 1"
+    },
+    "RLC": {
+      "mnemonic": "RLC",
+      "asm_syntax": "RLC R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0110 0000 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X6000",
+      "cycles": "1",
+      "flags_affected": "C",
+      "notes": "A << R+C"
+    },
+    "RLCR": {
+      "mnemonic": "RLCR",
+      "asm_syntax": "RLCR R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0110 0001 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X6100",
+      "cycles": "1",
+      "flags_affected": "C",
+      "notes": "R << R+C"
+    },
+    "RL": {
+      "mnemonic": "RL",
+      "asm_syntax": "RL R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0110 0010 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X6200",
+      "cycles": "1",
+      "flags_affected": "",
+      "notes": "A << R"
+    },
+    "RLR": {
+      "mnemonic": "RLR",
+      "asm_syntax": "RLR R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0110 0011 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X6300",
+      "cycles": "1",
+      "flags_affected": "",
+      "notes": "R << R"
+    },
+    "RRC": {
+      "mnemonic": "RRC",
+      "asm_syntax": "RRC R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0110 0100 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X6400",
+      "cycles": "1",
+      "flags_affected": "C",
+      "notes": "C+R >> A"
+    },
+    "RRCR": {
+      "mnemonic": "RRCR",
+      "asm_syntax": "RRCR R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0110 0101 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X6500",
+      "cycles": "1",
+      "flags_affected": "C",
+      "notes": "C+R >> R"
+    },
+    "RR": {
+      "mnemonic": "RR",
+      "asm_syntax": "RR R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0110 0110 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X6600",
+      "cycles": "1",
+      "flags_affected": "",
+      "notes": "R >> A"
+    },
+    "RRR": {
+      "mnemonic": "RRR",
+      "asm_syntax": "RRR R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0110 0111 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X6700",
+      "cycles": "1",
+      "flags_affected": "",
+      "notes": "R >> R"
+    },
+    "BCPL": {
+      "mnemonic": "BCPL",
+      "asm_syntax": "BCPL R,b",
+      "operands": "r8,b",
+      "operand_pattern": ["R","b"],
+      "word_bits": 16,
+      "opcode_pattern": "0110 1bbb rrrrrrrr",
+      "mask_hex": "0XF800",
+      "value_hex": "0X6800",
+      "cycles": "1",
+      "flags_affected": "",
+      "notes": "R[b] ← -(R[b])"
+    },
+    "XCH": {
+      "mnemonic": "XCH",
+      "asm_syntax": "XCH R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0111 0100 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X7400",
+      "cycles": "1",
+      "flags_affected": "",
+      "notes": "A <-> R"
+    },
+    "SWAP": {
+      "mnemonic": "SWAP",
+      "asm_syntax": "SWAP R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0111 0101 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X7500",
+      "cycles": "1",
+      "flags_affected": "",
+      "notes": "A ← R(SWAP)"
+    },
+    "SWAPR": {
+      "mnemonic": "SWAPR",
+      "asm_syntax": "SWAPR R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "0111 0110 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X7600",
+      "cycles": "1",
+      "flags_affected": "",
+      "notes": "R ← R(SWAP)"
+    },
+    "BTSZ": {
+      "mnemonic": "BTSZ",
+      "asm_syntax": "BTSZ,R,b",
+      "operands": "r8,b",
+      "operand_pattern": [],
+      "word_bits": 16,
+      "opcode_pattern": "0111 1bbb rrrrrrrr",
+      "mask_hex": "0XF800",
+      "value_hex": "0X7800",
+      "cycles": "1or2",
+      "flags_affected": "",
+      "notes": "IF R[b]=0 THEN SKIP"
+    },
+    "SE": {
+      "mnemonic": "SE",
+      "asm_syntax": "SE R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "1001 0000 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X9000",
+      "cycles": "1or2",
+      "flags_affected": "C,Z",
+      "notes": "IF A = R THEN SKIP"
+    },
+    "SZR": {
+      "mnemonic": "SZR",
+      "asm_syntax": "SZR R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "1001 0010 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X9200",
+      "cycles": "1or2",
+      "flags_affected": "",
+      "notes": "R ← R ,IF R = 0 THEN SKIP"
+    },
+    "SZ": {
+      "mnemonic": "SZ",
+      "asm_syntax": "SZ R",
+      "operands": "r8",
+      "operand_pattern": ["R"],
+      "word_bits": 16,
+      "opcode_pattern": "1001 0011 rrrrrrrr",
+      "mask_hex": "0XFF00",
+      "value_hex": "0X9300",
+      "cycles": "1or2",
+      "flags_affected": "",
+      "notes": "A ← R ,IF R = 0 THEN SKIP"
+    },
+    "BTSNZ": {
+      "mnemonic": "BTSNZ",
+      "asm_syntax": "BTSNZ,R,b",
+      "operands": "r8,b",
+      "operand_pattern": [],
+      "word_bits": 16,
+      "opcode_pattern": "1001 1bbb rrrrrrrr",
+      "mask_hex": "0XF800",
+      "value_hex": "0X9800",
+      "cycles": "1or2",
+      "flags_affected": "",
+      "notes": "IF R[b]=1 THEN SKIP"
+    },
+    "RET": {
+      "mnemonic": "RET",
+      "asm_syntax": "RET",
+      "operands": "",
+      "operand_pattern": [],
+      "word_bits": 16,
+      "opcode_pattern": "1010 0000 00000000",
+      "mask_hex": "0XFFFF",
+      "value_hex": "0XA000",
+      "cycles": "2",
+      "flags_affected": "",
+      "notes": "POP"
+    },
+    "RETI": {
+      "mnemonic": "RETI",
+      "asm_syntax": "RETI",
+      "operands": "",
+      "operand_pattern": [],
+      "word_bits": 16,
+      "opcode_pattern": "1010 0010 00000000",
+      "mask_hex": "0XFFFF",
+      "value_hex": "0XA200",
+      "cycles": "2",
+      "flags_affected": "",
+      "notes": "POP ,GIE = 1"
+    },
+    "CLRWDT": {
+      "mnemonic": "CLRWDT",
+      "asm_syntax": "CLRWDT",
+      "operands": "",
+      "operand_pattern": [],
+      "word_bits": 16,
+      "opcode_pattern": "1010 0011 00000000",
+      "mask_hex": "0XFFFF",
+      "value_hex": "0XA300",
+      "cycles": "1",
+      "flags_affected": "",
+      "notes": "WDT ← 00"
+    },
+    "IDLE": {
+      "mnemonic": "IDLE",
+      "asm_syntax": "IDLE",
+      "operands": "",
+      "operand_pattern": [],
+      "word_bits": 16,
+      "opcode_pattern": "1010 0100 00000000",
+      "mask_hex": "0XFFFF",
+      "value_hex": "0XA400",
+      "cycles": "1",
+      "flags_affected": "",
+      "notes": "IDLE"
+    },
+    "STOP": {
+      "mnemonic": "STOP",
+      "asm_syntax": "STOP",
+      "operands": "",
+      "operand_pattern": [],
+      "word_bits": 16,
+      "opcode_pattern": "1010 0101 00000000",
+      "mask_hex": "0XFFFF",
+      "value_hex": "0XA500",
+      "cycles": "1",
+      "flags_affected": "",
+      "notes": "STOP"
+    },
+    "TABL": {
+      "mnemonic": "TABL",
+      "asm_syntax": "TABL",
+      "operands": "",
+      "operand_pattern": [],
+      "word_bits": 16,
+      "opcode_pattern": "1010 0110 00000000",
+      "mask_hex": "0XFFFF",
+      "value_hex": "0XA600",
+      "cycles": "2",
+      "flags_affected": "",
+      "notes": "ADR高两位固定为00，低八位为A的值，读取出相应地址中LByte返回到A"
+    },
+    "TABH": {
+      "mnemonic": "TABH",
+      "asm_syntax": "TABH",
+      "operands": "",
+      "operand_pattern": [],
+      "word_bits": 16,
+      "opcode_pattern": "1010 0111 00000000",
+      "mask_hex": "0XFFFF",
+      "value_hex": "0XA700",
+      "cycles": "2",
+      "flags_affected": "",
+      "notes": "ADR高两位固定为00，低八位为A的值，读取出相应地址中HByte返回到A"
+    },
+    "JMP": {
+      "mnemonic": "JMP",
+      "asm_syntax": "JMP K",
+      "operands": "k10",
+      "operand_pattern": ["K"],
+      "word_bits": 16,
+      "opcode_pattern": "1100 00kk kkkkkkkk",
+      "mask_hex": "0XFC00",
+      "value_hex": "0XC000",
+      "cycles": "2",
+      "flags_affected": "",
+      "notes": "PC ← K ,K为10bit"
+    },
+    "CALL": {
+      "mnemonic": "CALL",
+      "asm_syntax": "CALL K",
+      "operands": "k10",
+      "operand_pattern": ["K"],
+      "word_bits": 16,
+      "opcode_pattern": "1110 00kk kkkkkkkk",
+      "mask_hex": "0XFC00",
+      "value_hex": "0XE000",
+      "cycles": "2",
+      "flags_affected": "",
+      "notes": "PUSH PC+1 ,THEN PC ← K ,K为10bit"
+    }
+  },
+  "instruction_variants": {
+    "NOP": [
+      {
+        "mnemonic": "NOP",
+        "asm_syntax": "NOP",
+        "operands": "",
+        "operand_pattern": [],
+        "word_bits": 16,
+        "opcode_pattern": "0000 0000 00000000",
+        "mask_hex": "0xFFFF",
+        "value_hex": "0X0000",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": ""
+      }
+    ],
+    "ADD": [
+      {
+        "mnemonic": "ADD",
+        "asm_syntax": "ADD A,#K",
+        "operands": "k8",
+        "operand_pattern": ["A","#K"],
+        "word_bits": 16,
+        "opcode_pattern": "0001 0000 kkkkkkkk",
+        "mask_hex": "0XFF00",
+        "value_hex": "0x1000",
+        "cycles": "1",
+        "flags_affected": "C,DC,Z,OV",
+        "notes": "A ← A+K"
+      },
+      {
+        "mnemonic": "ADD",
+        "asm_syntax": "ADD A,R",
+        "operands": "r8",
+        "operand_pattern": ["A","R"],
+        "word_bits": 16,
+        "opcode_pattern": "0001 0001 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X1100",
+        "cycles": "1",
+        "flags_affected": "C,DC,Z,OV",
+        "notes": "A ← A+R"
+      }
+    ],
+    "ADDR": [
+      {
+        "mnemonic": "ADDR",
+        "asm_syntax": "ADDR A,R",
+        "operands": "r8",
+        "operand_pattern": ["A","R"],
+        "word_bits": 16,
+        "opcode_pattern": "0001 0010 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X1200",
+        "cycles": "1",
+        "flags_affected": "C,DC,Z,OV",
+        "notes": "R ← A+R"
+      }
+    ],
+    "ADDC": [
+      {
+        "mnemonic": "ADDC",
+        "asm_syntax": "ADDC A,R",
+        "operands": "r8",
+        "operand_pattern": ["A","R"],
+        "word_bits": 16,
+        "opcode_pattern": "0001 0011 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X1300",
+        "cycles": "1",
+        "flags_affected": "C,DC,Z,OV",
+        "notes": "A ← A+R+C"
+      }
+    ],
+    "ADDCR": [
+      {
+        "mnemonic": "ADDCR",
+        "asm_syntax": "ADDCR A,R",
+        "operands": "r8",
+        "operand_pattern": ["A","R"],
+        "word_bits": 16,
+        "opcode_pattern": "0001 0100 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X1400",
+        "cycles": "1",
+        "flags_affected": "C,DC,Z,OV",
+        "notes": "R ← A+R+C"
+      }
+    ],
+    "SUB": [
+      {
+        "mnemonic": "SUB",
+        "asm_syntax": "SUB A,#K",
+        "operands": "k8",
+        "operand_pattern": ["A",
+          "#K"
+        ],
+        "word_bits": 16,
+        "opcode_pattern": "0010 0000 kkkkkkkk",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X2000",
+        "cycles": "1",
+        "flags_affected": "C,DC,Z,OV",
+        "notes": "A ← A-K"
+      },
+      {
+        "mnemonic": "SUB",
+        "asm_syntax": "SUB A,R",
+        "operands": "r8",
+        "operand_pattern": ["A","R"],
+        "word_bits": 16,
+        "opcode_pattern": "0010 0001 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X2100",
+        "cycles": "1",
+        "flags_affected": "C,DC,Z,OV",
+        "notes": "A ← A-R"
+      }
+    ],
+    "SUBR": [
+      {
+        "mnemonic": "SUBR",
+        "asm_syntax": "SUBR A,R",
+        "operands": "r8",
+        "operand_pattern": ["A","R"],
+        "word_bits": 16,
+        "opcode_pattern": "0010 0010 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X2200",
+        "cycles": "1",
+        "flags_affected": "C,DC,Z,OV",
+        "notes": "R ← A-R"
+      }
+    ],
+    "SUBC": [
+      {
+        "mnemonic": "SUBC",
+        "asm_syntax": "SUBC A,R",
+        "operands": "r8",
+        "operand_pattern": ["A","R"],
+        "word_bits": 16,
+        "opcode_pattern": "0010 0011 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X2300",
+        "cycles": "1",
+        "flags_affected": "C,DC,Z,OV",
+        "notes": "A ← A-R-C"
+      }
+    ],
+    "SUBCR": [
+      {
+        "mnemonic": "SUBCR",
+        "asm_syntax": "SUBCR A,R",
+        "operands": "r8",
+        "operand_pattern": ["A","R"],
+        "word_bits": 16,
+        "opcode_pattern": "0010 0100 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X2400",
+        "cycles": "1",
+        "flags_affected": "C,DC,Z,OV",
+        "notes": "R ← A-R-C"
+      }
+    ],
+    "AND": [
+      {
+        "mnemonic": "AND",
+        "asm_syntax": "AND A,#K",
+        "operands": "k8",
+        "operand_pattern": ["A","#K"],
+        "word_bits": 16,
+        "opcode_pattern": "0011 0000 kkkkkkkk",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X3000",
+        "cycles": "1",
+        "flags_affected": "Z",
+        "notes": "A ← A & K "
+      },
+      {
+        "mnemonic": "AND",
+        "asm_syntax": "AND A,R",
+        "operands": "r8",
+        "operand_pattern": ["A","R"],
+        "word_bits": 16,
+        "opcode_pattern": "0011 0001 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X3100",
+        "cycles": "1",
+        "flags_affected": "Z",
+        "notes": "A ← A & R"
+      }
+    ],
+    "ANDR": [
+      {
+        "mnemonic": "ANDR",
+        "asm_syntax": "ANDR A,R",
+        "operands": "r8",
+        "operand_pattern": ["A","R"],
+        "word_bits": 16,
+        "opcode_pattern": "0011 0010 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X3200",
+        "cycles": "1",
+        "flags_affected": "Z",
+        "notes": "R ← A & R "
+      }
+    ],
+    "CLR": [
+      {
+        "mnemonic": "CLR",
+        "asm_syntax": "CLR R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": " 0011 0011 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X3300",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": "R ← 00"
+      }
+    ],
+    "SET": [
+      {
+        "mnemonic": "SET",
+        "asm_syntax": "SET R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0011 0100 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X3400",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": "R ← FF"
+      }
+    ],
+    "CPL": [
+      {
+        "mnemonic": "CPL",
+        "asm_syntax": "CPL R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0011 0101 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X3500",
+        "cycles": "1",
+        "flags_affected": "Z",
+        "notes": "A ← -(R)"
+      }
+    ],
+    "CPLR": [
+      {
+        "mnemonic": "CPLR",
+        "asm_syntax": "CPLR R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0011 0110 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X3600",
+        "cycles": "1",
+        "flags_affected": "Z",
+        "notes": "R ← -(R) "
+      }
+    ],
+    "OR": [
+      {
+        "mnemonic": "OR",
+        "asm_syntax": "OR A,#K",
+        "operands": "k8",
+        "operand_pattern": ["A","#K"],
+        "word_bits": 16,
+        "opcode_pattern": "0100 0000 kkkkkkkk",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X4000",
+        "cycles": "1",
+        "flags_affected": "Z",
+        "notes": "A ← A | K "
+      },
+      {
+        "mnemonic": "OR",
+        "asm_syntax": "OR A,R",
+        "operands": "r8",
+        "operand_pattern": ["A","R"],
+        "word_bits": 16,
+        "opcode_pattern": "0100 0001 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X4100",
+        "cycles": "1",
+        "flags_affected": "Z",
+        "notes": "A ← A | R "
+      }
+    ],
+    "ORR": [
+      {
+        "mnemonic": "ORR",
+        "asm_syntax": "ORR A,R",
+        "operands": "r8",
+        "operand_pattern": ["A","R"],
+        "word_bits": 16,
+        "opcode_pattern": "0100 0010 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X4200",
+        "cycles": "1",
+        "flags_affected": "Z",
+        "notes": "R ← A | R"
+      }
+    ],
+    "XOR": [
+      {
+        "mnemonic": "XOR",
+        "asm_syntax": "XOR A,#K",
+        "operands": "k8",
+        "operand_pattern": ["A","#K"],
+        "word_bits": 16,
+        "opcode_pattern": "0100 0011 kkkkkkkk",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X4300",
+        "cycles": "1",
+        "flags_affected": "Z",
+        "notes": "A ← A ^ K"
+      },
+      {
+        "mnemonic": "XOR",
+        "asm_syntax": "XOR A,R",
+        "operands": "r8",
+        "operand_pattern": ["A","R"],
+        "word_bits": 16,
+        "opcode_pattern": "0100 0100 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X4400",
+        "cycles": "1",
+        "flags_affected": "Z",
+        "notes": "A ← A ^ R"
+      }
+    ],
+    "XORR": [
+      {
+        "mnemonic": "XORR",
+        "asm_syntax": "XORR A,R",
+        "operands": "r8",
+        "operand_pattern": ["A","R"],
+        "word_bits": 16,
+        "opcode_pattern": "0100 0101 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X4500",
+        "cycles": "1",
+        "flags_affected": "Z",
+        "notes": "R ← A ^ R"
+      }
+    ],
+    "BCLR": [
+      {
+        "mnemonic": "BCLR",
+        "asm_syntax": "BCLR R,b",
+        "operands": "r8,b",
+        "operand_pattern": ["R","b"],
+        "word_bits": 16,
+        "opcode_pattern": "0100 1bbb rrrrrrrr",
+        "mask_hex": "0XF800",
+        "value_hex": "0X4800",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": "R[b] ← 0"
+      }
+    ],
+    "INC": [
+      {
+        "mnemonic": "INC",
+        "asm_syntax": "INC R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0101 0000 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X5000",
+        "cycles": "1",
+        "flags_affected": "Z",
+        "notes": "A ← R + 1"
+      }
+    ],
+    "INCR": [
+      {
+        "mnemonic": "INCR",
+        "asm_syntax": "INCR R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0101 0001 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X5100",
+        "cycles": "1",
+        "flags_affected": "Z",
+        "notes": "R ← R + 1"
+      }
+    ],
+    "INCSZ": [
+      {
+        "mnemonic": "INCSZ",
+        "asm_syntax": "INCSZ R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0101 0010 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X5200",
+        "cycles": "1or2",
+        "flags_affected": "",
+        "notes": "A ← R+1 ,IF A = 0 THEN SKIP"
+      }
+    ],
+    "INCSZR": [
+      {
+        "mnemonic": "INCSZR",
+        "asm_syntax": "INCSZR R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0101 0011 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X5300",
+        "cycles": "1or2",
+        "flags_affected": "",
+        "notes": "R ← R+1 ,IF R = 0 THEN SKIP"
+      }
+    ],
+    "DEC": [
+      {
+        "mnemonic": "DEC",
+        "asm_syntax": "DEC R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0101 0100 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X5400",
+        "cycles": "1",
+        "flags_affected": "Z",
+        "notes": "A ←R - 1"
+      }
+    ],
+    "DECR": [
+      {
+        "mnemonic": "DECR",
+        "asm_syntax": "DECR R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0101 0101 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X5500",
+        "cycles": "1",
+        "flags_affected": "Z",
+        "notes": "R ←R - 1"
+      }
+    ],
+    "DECSZ": [
+      {
+        "mnemonic": "DECSZ",
+        "asm_syntax": "DECSZ R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0101 0110 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X5600",
+        "cycles": "1or2",
+        "flags_affected": "",
+        "notes": "A ← R-1 ,IF A = 0 THEN SKIP"
+      }
+    ],
+    "DECSZR": [
+      {
+        "mnemonic": "DECSZR",
+        "asm_syntax": "DECSZR R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0101 0111 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X5700",
+        "cycles": "1or2",
+        "flags_affected": "",
+        "notes": "R ← R-1 ,IF R = 0 THEN SKIP"
+      }
+    ],
+    "BSET": [
+      {
+        "mnemonic": "BSET",
+        "asm_syntax": "BSET R,b",
+        "operands": "r8,b",
+        "operand_pattern": ["R","b"],
+        "word_bits": 16,
+        "opcode_pattern": "0101 1bbb rrrrrrrr",
+        "mask_hex": "0XF800",
+        "value_hex": "0X5800",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": "R[b] ← 1"
+      }
+    ],
+    "RLC": [
+      {
+        "mnemonic": "RLC",
+        "asm_syntax": "RLC R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0110 0000 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X6000",
+        "cycles": "1",
+        "flags_affected": "C",
+        "notes": "A << R+C"
+      }
+    ],
+    "RLCR": [
+      {
+        "mnemonic": "RLCR",
+        "asm_syntax": "RLCR R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0110 0001 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X6100",
+        "cycles": "1",
+        "flags_affected": "C",
+        "notes": "R << R+C"
+      }
+    ],
+    "RL": [
+      {
+        "mnemonic": "RL",
+        "asm_syntax": "RL R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0110 0010 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X6200",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": "A << R"
+      }
+    ],
+    "RLR": [
+      {
+        "mnemonic": "RLR",
+        "asm_syntax": "RLR R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0110 0011 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X6300",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": "R << R"
+      }
+    ],
+    "RRC": [
+      {
+        "mnemonic": "RRC",
+        "asm_syntax": "RRC R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0110 0100 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X6400",
+        "cycles": "1",
+        "flags_affected": "C",
+        "notes": "C+R >> A"
+      }
+    ],
+    "RRCR": [
+      {
+        "mnemonic": "RRCR",
+        "asm_syntax": "RRCR R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0110 0101 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X6500",
+        "cycles": "1",
+        "flags_affected": "C",
+        "notes": "C+R >> R"
+      }
+    ],
+    "RR": [
+      {
+        "mnemonic": "RR",
+        "asm_syntax": "RR R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0110 0110 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X6600",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": "R >> A"
+      }
+    ],
+    "RRR": [
+      {
+        "mnemonic": "RRR",
+        "asm_syntax": "RRR R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0110 0111 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X6700",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": "R >> R"
+      }
+    ],
+    "BCPL": [
+      {
+        "mnemonic": "BCPL",
+        "asm_syntax": "BCPL R,b",
+        "operands": "r8,b",
+        "operand_pattern": ["R","b"],
+        "word_bits": 16,
+        "opcode_pattern": "0110 1bbb rrrrrrrr",
+        "mask_hex": "0XF800",
+        "value_hex": "0X6800",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": "R[b] ← -(R[b])"
+      }
+    ],
+    "MOV": [
+      {
+        "mnemonic": "MOV",
+        "asm_syntax": "MOV A,R",
+        "operands": "r8",
+        "operand_pattern": ["A","R"],
+        "word_bits": 16,
+        "opcode_pattern": "0111 0000 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X7000",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": "A ← R"
+      },
+      {
+        "mnemonic": "MOV",
+        "asm_syntax": "MOV R,A",
+        "operands": "r8",
+        "operand_pattern": ["R","A"],
+        "word_bits": 16,
+        "opcode_pattern": "0111 0001 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X7100",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": "R ← A"
+      },
+      {
+        "mnemonic": "MOV",
+        "asm_syntax": "MOV A,#K",
+        "operands": "r8",
+        "operand_pattern": ["A","#K"],
+        "word_bits": 16,
+        "opcode_pattern": "0111 0010 kkkkkkkk",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X7200",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": "A ← K"
+      }
+    ],
+    "XCH": [
+      {
+        "mnemonic": "XCH",
+        "asm_syntax": "XCH R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0111 0100 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X7400",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": "A <-> R"
+      }
+    ],
+    "SWAP": [
+      {
+        "mnemonic": "SWAP",
+        "asm_syntax": "SWAP R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0111 0101 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X7500",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": "A ← R(SWAP)"
+      }
+    ],
+    "SWAPR": [
+      {
+        "mnemonic": "SWAPR",
+        "asm_syntax": "SWAPR R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "0111 0110 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X7600",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": "R ← R(SWAP)"
+      }
+    ],
+    "BTSZ": [
+      {
+        "mnemonic": "BTSZ",
+        "asm_syntax": "BTSZ,R,b",
+        "operands": "r8,b",
+        "operand_pattern": [],
+        "word_bits": 16,
+        "opcode_pattern": "0111 1bbb rrrrrrrr",
+        "mask_hex": "0XF800",
+        "value_hex": "0X7800",
+        "cycles": "1or2",
+        "flags_affected": "",
+        "notes": "IF R[b]=0 THEN SKIP"
+      }
+    ],
+    "SE": [
+      {
+        "mnemonic": "SE",
+        "asm_syntax": "SE R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "1001 0000 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X9000",
+        "cycles": "1or2",
+        "flags_affected": "C,Z",
+        "notes": "IF A = R THEN SKIP"
+      },
+      {
+        "mnemonic": "SE",
+        "asm_syntax": "SE #K",
+        "operands": "k8",
+        "operand_pattern": ["#K"],
+        "word_bits": 16,
+        "opcode_pattern": "1001 0001 kkkkkkkk",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X9100",
+        "cycles": "1or2",
+        "flags_affected": "C,Z",
+        "notes": "IF A = K THEN SKIP"
+      }
+    ],
+    "SZR": [
+      {
+        "mnemonic": "SZR",
+        "asm_syntax": "SZR R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "1001 0010 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X9200",
+        "cycles": "1or2",
+        "flags_affected": "",
+        "notes": "R ← R ,IF R = 0 THEN SKIP"
+      }
+    ],
+    "SZ": [
+      {
+        "mnemonic": "SZ",
+        "asm_syntax": "SZ R",
+        "operands": "r8",
+        "operand_pattern": ["R"],
+        "word_bits": 16,
+        "opcode_pattern": "1001 0011 rrrrrrrr",
+        "mask_hex": "0XFF00",
+        "value_hex": "0X9300",
+        "cycles": "1or2",
+        "flags_affected": "",
+        "notes": "A ← R ,IF R = 0 THEN SKIP"
+      }
+    ],
+    "BTSNZ": [
+      {
+        "mnemonic": "BTSNZ",
+        "asm_syntax": "BTSNZ,R,b",
+        "operands": "r8,b",
+        "operand_pattern": [],
+        "word_bits": 16,
+        "opcode_pattern": "1001 1bbb rrrrrrrr",
+        "mask_hex": "0XF800",
+        "value_hex": "0X9800",
+        "cycles": "1or2",
+        "flags_affected": "",
+        "notes": "IF R[b]=1 THEN SKIP"
+      }
+    ],
+    "RET": [
+      {
+        "mnemonic": "RET",
+        "asm_syntax": "RET",
+        "operands": "",
+        "operand_pattern": [],
+        "word_bits": 16,
+        "opcode_pattern": "1010 0000 00000000",
+        "mask_hex": "0XFFFF",
+        "value_hex": "0XA000",
+        "cycles": "2",
+        "flags_affected": "",
+        "notes": "POP"
+      },
+      {
+        "mnemonic": "RET",
+        "asm_syntax": "RET A,#K",
+        "operands": "k8",
+        "operand_pattern": [
+          "A",
+          "#K"
+        ],
+        "word_bits": 16,
+        "opcode_pattern": "1010 0001 kkkkkkkk",
+        "mask_hex": "0XFF00",
+        "value_hex": "0XA100",
+        "cycles": "2",
+        "flags_affected": "",
+        "notes": "POP ,A ← K"
+      }
+    ],
+    "RETI": [
+      {
+        "mnemonic": "RETI",
+        "asm_syntax": "RETI",
+        "operands": "",
+        "operand_pattern": [],
+        "word_bits": 16,
+        "opcode_pattern": "1010 0010 00000000",
+        "mask_hex": "0XFFFF",
+        "value_hex": "0XA200",
+        "cycles": "2",
+        "flags_affected": "",
+        "notes": "POP ,GIE = 1"
+      }
+    ],
+    "CLRWDT": [
+      {
+        "mnemonic": "CLRWDT",
+        "asm_syntax": "CLRWDT",
+        "operands": "",
+        "operand_pattern": [],
+        "word_bits": 16,
+        "opcode_pattern": "1010 0011 00000000",
+        "mask_hex": "0XFFFF",
+        "value_hex": "0XA300",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": "WDT ← 00"
+      }
+    ],
+    "IDLE": [
+      {
+        "mnemonic": "IDLE",
+        "asm_syntax": "IDLE",
+        "operands": "",
+        "operand_pattern": [],
+        "word_bits": 16,
+        "opcode_pattern": "1010 0100 00000000",
+        "mask_hex": "0XFFFF",
+        "value_hex": "0XA400",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": "IDLE"
+      }
+    ],
+    "STOP": [
+      {
+        "mnemonic": "STOP",
+        "asm_syntax": "STOP",
+        "operands": "",
+        "operand_pattern": [],
+        "word_bits": 16,
+        "opcode_pattern": "1010 0101 00000000",
+        "mask_hex": "0XFFFF",
+        "value_hex": "0XA500",
+        "cycles": "1",
+        "flags_affected": "",
+        "notes": "STOP"
+      }
+    ],
+    "TABL": [
+      {
+        "mnemonic": "TABL",
+        "asm_syntax": "TABL",
+        "operands": "",
+        "operand_pattern": [],
+        "word_bits": 16,
+        "opcode_pattern": "1010 0110 00000000",
+        "mask_hex": "0XFFFF",
+        "value_hex": "0XA600",
+        "cycles": "2",
+        "flags_affected": "",
+        "notes": "ADR高两位固定为00，低八位为A的值，读取出相应地址中LByte返回到A"
+      }
+    ],
+    "TABH": [
+      {
+        "mnemonic": "TABH",
+        "asm_syntax": "TABH",
+        "operands": "",
+        "operand_pattern": [],
+        "word_bits": 16,
+        "opcode_pattern": "1010 0111 00000000",
+        "mask_hex": "0XFFFF",
+        "value_hex": "0XA700",
+        "cycles": "2",
+        "flags_affected": "",
+        "notes": "ADR高两位固定为00，低八位为A的值，读取出相应地址中HByte返回到A"
+      }
+    ],
+    "JMP": [
+      {
+        "mnemonic": "JMP",
+        "asm_syntax": "JMP K",
+        "operands": "k10",
+        "operand_pattern": ["K"],
+        "word_bits": 16,
+        "opcode_pattern": "1100 00kk kkkkkkkk",
+        "mask_hex": "0XFC00",
+        "value_hex": "0XC000",
+        "cycles": "2",
+        "flags_affected": "",
+        "notes": "PC ← K ,K为10bit"
+      }
+    ],
+    "CALL": [
+      {
+        "mnemonic": "CALL",
+        "asm_syntax": "CALL K",
+        "operands": "k10",
+        "operand_pattern": ["K"],
+        "word_bits": 16,
+        "opcode_pattern": "1110 00kk kkkkkkkk",
+        "mask_hex": "0XFC00",
+        "value_hex": "0XE000",
+        "cycles": "2",
+        "flags_affected": "",
+        "notes": "PUSH PC+1 ,THEN PC ← K ,K为10bit"
+      }
+    ]
+  },
+  "operand_patterns": {
+    "NONE": [
+      "NOP",
+      "BTSZ",
+      "BTSNZ",
+      "RET",
+      "RETI",
+      "CLRWDT",
+      "IDLE",
+      "STOP",
+      "TABL",
+      "TABH"
+    ],
+    "A,#K": [
+      "ADD",
+      "SUB",
+      "AND",
+      "OR",
+      "MOV",
+      "RET"
+    ],
+    "A,R": [
+      "ADD",
+      "ADDR",
+      "ADDC",
+      "ADDCR",
+      "SUB",
+      "SUBR",
+      "SUBC",
+      "SUBCR",
+      "AND",
+      "ANDR",
+      "OR",
+      "ORR",
+      "XOR",
+      "XORR",
+      "MOV"
+    ],
+    "R": [
+      "CLR",
+      "SET",
+      "CPL",
+      "CPLR",
+      "INC",
+      "INCR",
+      "INCSZ",
+      "INCSZR",
+      "DEC",
+      "DECR",
+      "DECSZ",
+      "DECSZR",
+      "RLC",
+      "RLCR",
+      "RL",
+      "RLR",
+      "RRC",
+      "RRCR",
+      "RR",
+      "RRR",
+      "XCH",
+      "SWAP",
+      "SWAPR",
+      "SE",
+      "SZR",
+      "SZ"
+    ],
+    "R,b": [
+      "BCLR",
+      "BSET",
+      "BCPL"
+    ],
+    "R,A": [
+      "MOV"
+    ],
+    "#K": [
+      "SE"
+    ],
+    "K": [
+      "JMP",
+      "CALL"
+    ]
+  },
+  "metadata": {
+    "total_instructions": 56,
+    "total_variants": 66,
+    "source_file": "instruction_set.xlsx",
+    "version": "1.0"
+  }
+}

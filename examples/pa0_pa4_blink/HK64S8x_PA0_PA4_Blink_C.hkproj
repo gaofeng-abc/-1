@@ -1,0 +1,68 @@
+{
+  "version": 2,
+  "name": "HK64S8x_PA0_PA4_Blink_C",
+  "target": {
+    "series": "HK64S8",
+    "mcu": "HK64S8101",
+    "package": "SSOP20",
+    "clockHz": 16000000,
+    "sfrBytes": 128,
+    "sramBytes": 256,
+    "mtpBytes": 4096
+  },
+  "files": [
+    {
+      "path": "src/main.c",
+      "type": "c",
+      "role": "source"
+    },
+    {
+      "path": "include/hk64s8x.h",
+      "type": "header",
+      "role": "include"
+    }
+  ],
+  "includePaths": [
+    "include"
+  ],
+  "defines": {
+    "F_CPU": "16000000",
+    "LED_MASK": "0x1F"
+  },
+  "build": {
+    "buildPath": "build",
+    "outputFormat": "BIN + HEX + MAP",
+    "generateListFile": true,
+    "generateSymbolTable": true,
+    "warningLevel": "normal",
+    "optimization": "none",
+    "outputFiles": {
+      "bin": true,
+      "hex": true,
+      "lst": true,
+      "map": true,
+      "lib": false,
+      "asm": true
+    }
+  },
+  "debug": {
+    "simulator": "software",
+    "enableBreakpoints": true,
+    "enableRegisterWatch": true,
+    "command": "software-sim",
+    "arguments": "--mode software"
+  },
+  "flash": {
+    "comPort": "COM6",
+    "baudRate": 115200,
+    "stopBits": 1,
+    "parity": "none",
+    "portMode": "manual",
+    "timeoutMs": 300,
+    "retryCount": 3,
+    "requireHandshake": false,
+    "resetBeforeMtp": false,
+    "staleBuildPolicy": "block",
+    "programOptionAfterMtp": false
+  }
+}
