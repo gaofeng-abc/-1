@@ -16,14 +16,17 @@ import {
   runKunRuntimeExtractRequest,
   resolveKunDefaultWorkspaceProjectPath,
   resolveKunRootPath,
-  resolveKunGuiLaunch,
   resolveKunPreloadPath,
   sanitizeEnvForNestedElectron
 } from './kun-ai-window';
 
 describe('Kun AI window launcher', () => {
   it('uses a shell for Windows command shims', () => {
-    const launch = resolveKunGuiLaunch();
+    const launch = createKunGuiLaunch({
+      kunRoot: 'C:/Kun-0.2.23',
+      platform: process.platform,
+      exists: () => true
+    });
 
     expect(launch.ok).toBe(true);
     if (!launch.ok) return;
