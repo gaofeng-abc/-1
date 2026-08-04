@@ -4,18 +4,50 @@ import { tmpdir } from 'node:os';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createProjectOnDisk, loadProjectFromFile, saveProjectToFile } from './project-service';
 import { buildProject } from './build-service';
+import { configureSdkHeaderService, saveSdkHeaderPath } from './sdk-header-service';
 
 let tempRoot: string;
 
 beforeEach(async () => {
   tempRoot = await mkdtemp(join(tmpdir(), 'hk64s8x-build-'));
+  configureSdkHeaderService({ userDataPath: '' });
 });
 
 afterEach(async () => {
+  configureSdkHeaderService({ userDataPath: '' });
   await rm(tempRoot, { recursive: true, force: true });
 });
 
 describe('build service', () => {
+  it('resolves one external header path for every C source that includes it', async () => {
+    configureSdkHeaderService({ userDataPath: tempRoot });
+    const sharedHeaderPath = join(tempRoot, 'board.h');
+    await writeFile(sharedHeaderPath, '#define BOARD_LEVEL 0x2A\n', 'utf8');
+    await saveSdkHeaderPath(sharedHeaderPath);
+
+    const created = await createProjectOnDisk(tempRoot, 'ExternalHeader');
+    await writeFile(
+      join(tempRoot, 'src', 'main.c'),
+      '#include "board.h"\nvoid main(void) { PA = BOARD_LEVEL; }\n',
+      'utf8'
+    );
+    await writeFile(
+      join(tempRoot, 'src', 'helper.c'),
+      '#include "board.h"\nvoid helper(void) { PA = BOARD_LEVEL; }\n',
+      'utf8'
+    );
+    const loaded = await loadProjectFromFile(created.projectPath);
+    loaded.project.files.push({ path: 'src/helper.c', type: 'c', role: 'source' });
+    await saveProjectToFile(created.projectPath, loaded.project);
+
+    const result = await buildProject(created.projectPath);
+
+    expect(result.success).toBe(true);
+    expect(result.diagnostics.filter((diagnostic) => diagnostic.code === 'C_INCLUDE_NOT_FOUND')).toEqual([]);
+    await expect(readFile(join(tempRoot, 'build', 'main.asm'), 'utf8')).resolves.toContain('MOV A, #0x2A');
+    await expect(readFile(join(tempRoot, 'build', 'helper.asm'), 'utf8')).resolves.toContain('MOV A, #0x2A');
+  });
+
   it('builds C sources into HK ASM and text artifacts', async () => {
     const created = await createProjectOnDisk(tempRoot, 'Blink');
 

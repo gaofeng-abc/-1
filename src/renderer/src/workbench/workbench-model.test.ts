@@ -57,6 +57,7 @@ describe('workbench model', () => {
       '\u9879\u76ee',
       '\u70e7\u5f55',
       '\u8c03\u8bd5',
+      '\u5de5\u5177',
       '\u5e2e\u52a9'
     ]);
     expect(getMainMenuItems('en-US')).toEqual([
@@ -66,6 +67,7 @@ describe('workbench model', () => {
       'Project',
       'Flash',
       'Debug',
+      'Tools',
       'Help'
     ]);
   });
@@ -148,6 +150,12 @@ describe('workbench model', () => {
       'debug-toggle-breakpoint',
       'debug-breakpoint-list',
       'debug-clear-breakpoints'
+    ]);
+    expect(getMainMenuPopup('Tools').items.map((item) => item.id)).toEqual([
+      'tools-shared-c-header',
+      'tools-ai-window',
+      'tools-ai-settings',
+      'tools-test-mode'
     ]);
     expect(getMainMenuPopup('Help').items.map((item) => item.id)).toEqual([
       'help-user-manual',

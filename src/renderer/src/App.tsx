@@ -216,6 +216,7 @@ type MenuDialogKind =
   | 'interface-settings'
   | 'manual'
   | 'option-bytes'
+  | 'shared-c-header'
   | 'target-options'
   | 'test-mode'
   | 'updates'
@@ -1534,6 +1535,17 @@ export function App(): JSX.Element {
           ? 'Kun AI \u672c\u5730\u670d\u52a1\u548c\u81ea\u52a8\u5316\u8bbe\u7f6e\u3002'
           : 'Kun AI local service and automation settings.',
         kind: 'ai-settings'
+      });
+      return;
+    }
+
+    if (item.id === 'tools-shared-c-header') {
+      setMenuDialog({
+        title: item.label,
+        message: state.interfaceSettings.language === 'zh-CN'
+          ? '\u8bbe\u7f6e\u6240\u6709 .c \u6587\u4ef6\u4f7f\u7528\u7684\u5916\u90e8 .h \u8def\u5f84\u3002\u6bcf\u4e2a .c \u4ecd\u9700\u5199 #include \u8bed\u53e5\u3002'
+          : 'Choose the external .h file directory used to resolve #include statements in each .c file.',
+        kind: 'shared-c-header'
       });
       return;
     }
@@ -3505,6 +3517,7 @@ function WorkbenchDialog({
         className={`workbench-dialog ${kind === 'target-options' ? 'target-options-dialog ' : ''}${
           kind === 'target-options' ||
           kind === 'option-bytes' ||
+          kind === 'shared-c-header' ||
           kind === 'interface-settings' ||
           kind === 'manual' ||
           kind === 'test-mode' ||
@@ -3652,6 +3665,10 @@ function DialogDetails({
         panelActions={panelActions}
       />
     );
+  }
+
+  if (kind === 'shared-c-header') {
+    return <SharedCHeaderPanel state={state} panelActions={panelActions} />;
   }
 
   if (kind === 'test-mode') {
@@ -4335,6 +4352,7 @@ function UserManualDocument({ content }: { content: string }): JSX.Element {
       </p>
     );
   }
+
   flushCode();
   flushTable();
 
@@ -4594,51 +4612,68 @@ function InterfaceConfigurationPanel({
         {state.activeInterfaceSettingsTab === 'other' ? (
           <div className="settings-page">
             <h3>{'\u5176\u5b83\u8bbe\u7f6e'}</h3>
-            <div className="sdk-header-settings">
-              <label>
-                <span>{'hk64s8x.h \u8def\u5f84'}</span>
-                <input value={state.sdkHeaderConfig.effectiveHeaderPath || '\u672a\u8bbe\u7f6e'} readOnly />
-              </label>
-              <label>
-                <span>{'\u6765\u6e90'}</span>
-                <input
-                  value={
-                    state.sdkHeaderConfig.source === 'configured'
-                      ? '\u81ea\u5b9a\u4e49'
-                      : state.sdkHeaderConfig.source === 'default'
-                        ? '\u9ed8\u8ba4'
-                        : '\u5185\u7f6e'
-                  }
-                  readOnly
-                />
-              </label>
-              <div className="sdk-header-actions">
-                <button className="panel-inline-button" onClick={panelActions.onBrowseSdkHeaderPath}>
-                  <FolderOpen size={13} />
-                  <span>{'\u9009\u62e9\u5934\u6587\u4ef6'}</span>
-                </button>
-                <button className="panel-inline-button" onClick={panelActions.onResetSdkHeaderPath}>
-                  <RefreshCw size={13} />
-                  <span>{'\u6062\u590d\u9ed8\u8ba4'}</span>
-                </button>
-                <button
-                  className="panel-inline-button"
-                  disabled={!state.sdkHeaderConfig.effectiveHeaderPath}
-                  onClick={panelActions.onShowSdkHeaderInFolder}
-                >
-                  <Folder size={13} />
-                  <span>{'\u6253\u5f00\u4f4d\u7f6e'}</span>
-                </button>
-              </div>
-              <p className="settings-note">
-                {state.sdkHeaderConfig.exists
-                  ? '\u7f16\u8bd1\u5668\u4f1a\u81ea\u52a8\u4f18\u5148\u4f7f\u7528\u8fd9\u4e2a\u5168\u5c40\u5934\u6587\u4ef6\u3002'
-                  : '\u672a\u627e\u5230\u5bf9\u5e94\u5934\u6587\u4ef6\uff0c\u5c06\u4f7f\u7528\u5185\u7f6e\u9ed8\u8ba4\u5934\u6587\u4ef6\u3002'}
-              </p>
-            </div>
+            <p className="settings-note">
+              {'C \u516c\u5171 .h \u8def\u5f84\u8bf7\u5728\u5de5\u5177 -> C \u516c\u5171\u5934\u6587\u4ef6\u4e2d\u914d\u7f6e\u3002\u6bcf\u4e2a .c \u4ecd\u9700\u8981\u5728\u4ee3\u7801\u533a\u5199\u5165\u5bf9\u5e94\u7684 #include \u8bed\u53e5\u3002'}
+            </p>
           </div>
         ) : null}
       </section>
+    </div>
+  );
+}
+
+function SharedCHeaderPanel({
+  state,
+  panelActions
+}: {
+  state: WorkbenchState;
+  panelActions: Parameters<typeof renderBottomPanel>[2];
+}): JSX.Element {
+  const isChinese = state.interfaceSettings.language === 'zh-CN';
+  const sourceLabel = state.sdkHeaderConfig.source === 'configured'
+    ? (isChinese ? '\u81ea\u5b9a\u4e49' : 'Configured')
+    : state.sdkHeaderConfig.source === 'default'
+      ? (isChinese ? '\u9ed8\u8ba4' : 'IDE default')
+      : (isChinese ? '\u5185\u7f6e' : 'Built-in');
+
+  return (
+    <div className="sdk-header-settings shared-c-header-settings" aria-label="Shared C header configuration">
+      <div className="settings-page">
+        <h3>{isChinese ? 'C \u516c\u5171\u5934\u6587\u4ef6' : 'C Shared Header'}</h3>
+        <p className="settings-note">
+          {isChinese
+            ? '\u8fd9\u91cc\u914d\u7f6e\u9879\u76ee\u5916\u90e8\u7684 .h \u6587\u4ef6\u8def\u5f84\u3002\u6bcf\u4e2a .c \u6587\u4ef6\u4ecd\u9700\u5728\u4ee3\u7801\u4e2d\u5199 #include "xxx.h"\uff0c\u7f16\u8bd1\u5668\u4f1a\u4ece\u8fd9\u4e2a\u8def\u5f84\u89e3\u6790\u5b83\u3002'
+            : 'Configure an external .h file for the project. Each .c file still writes #include "xxx.h"; the compiler resolves it from this path.'}
+        </p>
+        <div className="sdk-header-settings">
+          <label>
+            <span>{isChinese ? '\u5934\u6587\u4ef6\u8def\u5f84' : 'Header path'}</span>
+            <input value={state.sdkHeaderConfig.effectiveHeaderPath || (isChinese ? '\u672a\u8bbe\u7f6e' : 'Not configured')} readOnly />
+          </label>
+          <label>
+            <span>{isChinese ? '\u6765\u6e90' : 'Source'}</span>
+            <input value={sourceLabel} readOnly />
+          </label>
+          <div className="sdk-header-actions">
+            <button className="panel-inline-button" onClick={panelActions.onBrowseSdkHeaderPath}>
+              <FolderOpen size={13} />
+              <span>{isChinese ? '\u9009\u62e9 .h \u6587\u4ef6' : 'Choose .h file'}</span>
+            </button>
+            <button className="panel-inline-button" onClick={panelActions.onResetSdkHeaderPath}>
+              <RefreshCw size={13} />
+              <span>{isChinese ? '\u6062\u590d\u9ed8\u8ba4' : 'Reset default'}</span>
+            </button>
+            <button
+              className="panel-inline-button"
+              disabled={!state.sdkHeaderConfig.effectiveHeaderPath}
+              onClick={panelActions.onShowSdkHeaderInFolder}
+            >
+              <Folder size={13} />
+              <span>{isChinese ? '\u6253\u5f00\u4f4d\u7f6e' : 'Open location'}</span>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

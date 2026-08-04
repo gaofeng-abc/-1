@@ -1,6 +1,6 @@
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
-import { basename, dirname, join, normalize } from 'node:path';
+import { basename, dirname, extname, join, normalize } from 'node:path';
 import { HK64S8X_HEADER_CODE } from '../shared/hk64s8x-definitions';
 import { stripUtf8Bom } from '../shared/text-encoding';
 
@@ -85,8 +85,8 @@ export async function getSdkHeaderConfig(): Promise<SdkHeaderConfig> {
 
 export async function saveSdkHeaderPath(headerPath: string): Promise<SdkHeaderConfig> {
   const normalizedPath = normalizeHeaderPath(headerPath);
-  if (normalizedPath && basename(normalizedPath).toLowerCase() !== 'hk64s8x.h') {
-    throw new Error('Please select hk64s8x.h as the SDK header file.');
+  if (normalizedPath && extname(normalizedPath).toLowerCase() !== '.h') {
+    throw new Error('Please select a C header file with the .h extension.');
   }
 
   await writeIdeSettings({

@@ -195,7 +195,7 @@ export interface ToolbarStateInput {
   };
 }
 
-const mainMenuIds = ['File', 'Editor', 'View', 'Project', 'Flash', 'Debug', 'Help'] as const;
+const mainMenuIds = ['File', 'Editor', 'View', 'Project', 'Flash', 'Debug', 'Tools', 'Help'] as const;
 export type MainMenuId = (typeof mainMenuIds)[number];
 
 export function normalizeShortcutText(shortcut: string): string {
@@ -270,6 +270,7 @@ const zhMainMenuLabels: Record<MainMenuId, string> = {
   Project: '\u9879\u76ee',
   Flash: '\u70e7\u5f55',
   Debug: '\u8c03\u8bd5',
+  Tools: '\u5de5\u5177',
   Help: '\u5e2e\u52a9'
 };
 
@@ -321,6 +322,7 @@ const zhMenuItemLabels: Record<string, string> = {
   'debug-toggle-breakpoint': '\u63d2\u5165/\u53d6\u6d88\u65ad\u70b9',
   'debug-breakpoint-list': '\u65ad\u70b9\u5217\u8868',
   'debug-clear-breakpoints': '\u53d6\u6d88\u6240\u6709\u65ad\u70b9',
+  'tools-shared-c-header': 'C \u516c\u5171\u5934\u6587\u4ef6',
   'tools-ai-window': 'AI \u7f16\u7a0b\u7a97\u53e3',
   'tools-ai-settings': 'AI \u7f16\u7a0b\u8bbe\u7f6e',
   'tools-test-mode': '\u6d4b\u8bd5\u6a21\u5f0f',
@@ -453,6 +455,12 @@ export function getMainMenuPopup(
       { id: 'debug-toggle-breakpoint', label: 'Insert/Remove Breakpoint', icon: 'breakpoint', shortcut: 'F9' },
       { id: 'debug-breakpoint-list', label: 'Breakpoint List', icon: 'breakpoint', shortcut: 'Ctrl+B' },
       { id: 'debug-clear-breakpoints', label: 'Clear All Breakpoints', icon: 'clear-breakpoints', shortcut: 'Ctrl+Shift+F9' }
+    ],
+    Tools: [
+      { id: 'tools-shared-c-header', label: 'C Shared Header', icon: 'settings', shortcut: 'Ctrl+Alt+I' },
+      { id: 'tools-ai-window', label: 'AI Coding Window', icon: 'ai', shortcut: 'Ctrl+Alt+A', commandId: 'open-ai' },
+      { id: 'tools-ai-settings', label: 'AI Coding Settings', icon: 'ai-settings', shortcut: 'Ctrl+Alt+K' },
+      { id: 'tools-test-mode', label: 'Test Mode', icon: 'test-mode', shortcut: 'Ctrl+Alt+T' }
     ],
     Help: [
       { id: 'help-user-manual', label: 'User Manual', icon: 'manual', shortcut: 'F1' },
