@@ -4200,8 +4200,21 @@ function DialogDetails({
               <span>{isChinese ? '\u66f4\u65b0\u6765\u6e90' : 'Update source'}</span><strong>{updateInfo.source === 'github' ? 'GitHub' : (isChinese ? '\u672c\u5730\u53d1\u5e03\u76ee\u5f55' : 'Local releases')}</strong>
               <span>{isChinese ? '\u68c0\u67e5\u65f6\u95f4' : 'Checked'}</span><strong>{checkedAt}</strong>
               {updateInfo.releaseUrl ? <><span>{isChinese ? '\u53d1\u5e03\u9875' : 'Release page'}</span><code>{updateInfo.releaseUrl}</code></> : null}
+              {updateInfo.downloadUrl && updateInfo.source === 'github' ? (
+                <>
+                  <span>{isChinese ? '\u4e0b\u8f7d\u5730\u5740' : 'Download'}</span>
+                  <code className="update-download-url">{updateInfo.downloadUrl}</code>
+                </>
+              ) : null}
+              {updateInfo.publishedAt ? (
+                <>
+                  <span>{isChinese ? '\u53d1\u5e03\u65f6\u95f4' : 'Published'}</span>
+                  <strong>{new Date(updateInfo.publishedAt).toLocaleString(isChinese ? 'zh-CN' : 'en-US')}</strong>
+                </>
+              ) : null}
               {!updateInfo.isLatest && updateInfo.latestPath ? <><span>{isChinese ? '\u65b0\u7248\u672c\u76ee\u5f55' : 'Release folder'}</span><code>{updateInfo.latestPath}</code></> : null}
               {updateInfo.fallbackWarning ? <><span>{isChinese ? '\u7f51\u7edc\u68c0\u67e5' : 'Online check'}</span><code>{updateInfo.fallbackWarning}</code></> : null}
+              {updateInfo.releaseNotes ? <><span>{isChinese ? '\u53d1\u5e03\u8bf4\u660e' : 'Release notes'}</span><code className="update-release-notes">{updateInfo.releaseNotes}</code></> : null}
             </div>
           </>
         ) : (
@@ -4226,9 +4239,11 @@ function DialogDetails({
 
 function UserManualDocument({ content }: { content: string }): JSX.Element {
   const blocks: JSX.Element[] = [];
+  const chapters: Array<{ id: string; number: string; title: string }> = [];
   const lines = content.replace(/\r\n/g, '\n').split('\n');
   let codeLines: string[] | null = null;
   let tableRows: string[][] = [];
+  let hasTitle = false;
 
   const flushCode = (): void => {
     if (codeLines === null) return;
@@ -4273,11 +4288,29 @@ function UserManualDocument({ content }: { content: string }): JSX.Element {
     flushTable();
     if (!line.trim() || line.startsWith('---')) continue;
     if (line.startsWith('# ')) {
-      blocks.push(<h1 key={`h1:${blocks.length}`}>{renderManualInline(line.slice(2))}</h1>);
+      hasTitle = true;
+      blocks.push(
+        <header className="manual-cover-title" key={`h1:${blocks.length}`}>
+          <span className="manual-cover-kicker">HK64S8x C / ASM IDE</span>
+          <h1>{renderManualInline(line.slice(2))}</h1>
+          <span className="manual-cover-rule" aria-hidden="true" />
+        </header>
+      );
       continue;
     }
     if (line.startsWith('## ')) {
-      blocks.push(<h2 key={`h2:${blocks.length}`}>{renderManualInline(line.slice(3))}</h2>);
+      const rawTitle = line.slice(3).trim();
+      const match = /^(\d+)\.\s*(.*)$/.exec(rawTitle);
+      const number = match?.[1] ?? String(chapters.length + 1);
+      const title = match?.[2] ?? rawTitle;
+      const id = `manual-chapter-${chapters.length + 1}`;
+      chapters.push({ id, number, title });
+      blocks.push(
+        <section className="manual-chapter-heading" id={id} key={`h2:${blocks.length}`}>
+          <span className="manual-chapter-number">{`\u7b2c ${number} \u7ae0`}</span>
+          <h2>{renderManualInline(title)}</h2>
+        </section>
+      );
       continue;
     }
     if (line.startsWith('### ')) {
@@ -4296,12 +4329,36 @@ function UserManualDocument({ content }: { content: string }): JSX.Element {
       blocks.push(<p className="manual-bullet" key={`bullet:${blocks.length}`}>{renderManualInline(line.slice(2))}</p>);
       continue;
     }
-    blocks.push(<p key={`p:${blocks.length}`}>{renderManualInline(line)}</p>);
+    blocks.push(
+      <p className={hasTitle && chapters.length === 0 ? 'manual-cover-subtitle' : undefined} key={`p:${blocks.length}`}>
+        {renderManualInline(line)}
+      </p>
+    );
   }
   flushCode();
   flushTable();
 
-  return <article className="manual-document">{blocks}</article>;
+  return (
+    <article className="manual-document">
+      <nav className="manual-book-index" aria-label={'\u624b\u518c\u76ee\u5f55'}>
+        <div className="manual-book-index-heading">
+          <span>{'\u9605\u8bfb\u76ee\u5f55'}</span>
+          <small>HK64S8x C IDE</small>
+        </div>
+        <ol>
+          {chapters.map((chapter) => (
+            <li key={chapter.id}>
+              <a href={`#${chapter.id}`}>
+                <span>{chapter.number}</span>
+                <strong>{chapter.title}</strong>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div className="manual-book-content">{blocks}</div>
+    </article>
+  );
 }
 
 function renderManualInline(text: string): ReactNode[] {

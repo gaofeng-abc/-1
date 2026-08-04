@@ -55,7 +55,7 @@ describe('package electron entry', () => {
     );
     expect(pkg.scripts?.['build:kun-runtime']).toBe('node scripts/build-kun-runtime.cjs');
     expect(pkg.scripts?.dist).toBe(
-      'node scripts/run-utf8.cjs npm run build && node scripts/run-utf8.cjs npm run build:kun-runtime && node scripts/run-utf8.cjs electron-builder --win --x64'
+      'node scripts/run-utf8.cjs npm run build && node scripts/run-utf8.cjs npm run build:kun-runtime && node scripts/run-utf8.cjs electron-builder --win --x64 --publish never'
     );
     expect(pkg.scripts?.cli).toBe('node out/main/cli.js');
     expect(pkg.build?.directories?.output).toBe(`release/${pkg.version}`);

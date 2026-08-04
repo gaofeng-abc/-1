@@ -11,6 +11,11 @@ interface GitHubReleasePayload {
   assets?: unknown;
 }
 
+interface GitHubReleaseAsset {
+  name: string;
+  browserDownloadUrl: string;
+}
+
 export interface GitHubReleaseInfo {
   version: string;
   releaseUrl: string;
@@ -44,18 +49,32 @@ export async function getLatestGitHubRelease(
     ? payload.html_url
     : HK64S8X_GITHUB_RELEASES_URL;
   const assets = Array.isArray(payload.assets) ? payload.assets : [];
-  const firstAsset = assets.find(
-    (asset): asset is { browser_download_url: string } =>
-      isRecord(asset) && typeof asset.browser_download_url === 'string' && asset.browser_download_url.trim() !== ''
-  );
+  const releaseAssets = assets.flatMap(toReleaseAsset);
 
   return {
     version,
     releaseUrl,
     publishedAt: typeof payload.published_at === 'string' ? payload.published_at : '',
     releaseNotes: typeof payload.body === 'string' ? payload.body.trim() : '',
-    downloadUrl: firstAsset?.browser_download_url ?? releaseUrl
+    downloadUrl: selectWindowsReleaseAsset(releaseAssets)?.browserDownloadUrl ?? releaseUrl
   };
+}
+
+/** Prefer a usable Windows installer over blockmaps, metadata, or a portable fallback. */
+export function selectWindowsReleaseAsset(assets: readonly GitHubReleaseAsset[]): GitHubReleaseAsset | null {
+  const usable = assets.filter((asset) => /^https:\/\//i.test(asset.browserDownloadUrl));
+  const installer = usable.find((asset) =>
+    /(?:setup|installer|install)/i.test(asset.name) && /\.exe$/i.test(asset.name)
+  );
+  if (installer) return installer;
+
+  const executable = usable.find((asset) => /\.exe$/i.test(asset.name));
+  if (executable) return executable;
+
+  const archive = usable.find((asset) => /\.(?:zip|7z)$/i.test(asset.name));
+  if (archive) return archive;
+
+  return usable[0] ?? null;
 }
 
 export function normalizeReleaseVersion(value: string): string | null {
@@ -65,4 +84,13 @@ export function normalizeReleaseVersion(value: string): string | null {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
+}
+
+function toReleaseAsset(value: unknown): GitHubReleaseAsset[] {
+  if (!isRecord(value)) return [];
+  const browserDownloadUrl =
+    typeof value.browser_download_url === 'string' ? value.browser_download_url.trim() : '';
+  if (!browserDownloadUrl) return [];
+  const name = typeof value.name === 'string' ? value.name.trim() : '';
+  return [{ name, browserDownloadUrl }];
 }

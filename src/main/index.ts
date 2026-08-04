@@ -101,7 +101,7 @@ function createWindow(): void {
 ipcMain.handle('app:getInfo', () => ({
   name: 'HK64S8x_C_IDE',
   version: app.getVersion(),
-  supportedTargets: ['HK64S8101', 'HK64S8110', 'HK64S825'],
+  supportedTargets: ['HK64S103', 'HK64S8101', 'HK64S8102'],
   electron: process.versions.electron,
   chrome: process.versions.chrome,
   node: process.versions.node,

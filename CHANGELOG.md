@@ -1,5 +1,13 @@
 # 变更日志
 
+## 0.0.46 - 2026-08-04
+
+- 用户手册改为书页式阅读布局，增加封面标题、章节编号、目录导航和响应式排版。
+- 补充 `.c` 与 `.h` 的包含关系、头文件分层建议和当前 HK C 子集边界说明。
+- 更新关于系统中的目标芯片列表，与当前 `HK64S103`、`HK64S8101`、`HK64S8102` 配置保持一致。
+- 更新检查继续通过 GitHub Release 查询，并优先选择 Windows 安装版资产，同时显示发布时间、下载地址和发布说明。
+- 保留 `v0.0.45` 原有 Release 和安装包，不覆盖历史版本。
+
 ## 0.0.45 - 2026-08-03
 
 - Added HK64S103 as the default project target. Its 1K x 16-bit MTP, 64-byte SRAM, 128-byte SFR, and vector limits are sourced from the bundled HK64S10X SDK target; package and pin count are explicitly shown as pending confirmation.
