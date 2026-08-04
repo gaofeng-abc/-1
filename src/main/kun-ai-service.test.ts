@@ -117,6 +117,41 @@ describe('Kun AI service', () => {
     await expect(readFile(join(tempRoot, 'src', 'main.c'), 'utf8')).resolves.toContain('led.port = 1');
   });
 
+  it('validates an SDK include and linked helper call through a disposable project build', async () => {
+    const created = await createProjectOnDisk(tempRoot, 'ProjectValidation');
+    await writeFile(
+      join(tempRoot, 'src', 'helper.c'),
+      'void set_led(unsigned char value) { PA_PIO = value; }\n',
+      'utf8'
+    );
+    created.project.files.push({ path: 'src/helper.c', type: 'c', role: 'source' });
+    await writeFile(created.projectPath, `${JSON.stringify(created.project, null, 2)}\n`, 'utf8');
+    const provider: KunProvider = {
+      async generate() {
+        return {
+          language: 'c',
+          content:
+            '#include "hk64s8x.h"\nvoid set_led(unsigned char value);\nvoid main(void) { PA_POE = 0x1F; set_led(0x01); while (1) { } }\n'
+        };
+      }
+    };
+
+    const result = await runKunGeneratePreview(
+      {
+        projectPath: created.projectPath,
+        prompt: 'Generate an HK64S103 LED program.',
+        targetFile: 'src/main.c'
+      },
+      { provider }
+    );
+
+    expect(result).toMatchObject({
+      ok: true,
+      code: 'KUN_PREVIEW_READY',
+      targetFile: 'src/main.c'
+    });
+  });
+
   it('rejects fenced code during apply validation', async () => {
     const created = await createProjectOnDisk(tempRoot, 'ApplyFence');
     await writeFile(join(tempRoot, 'src', 'main.c'), 'int main(void) { return 0; }\n', 'utf8');

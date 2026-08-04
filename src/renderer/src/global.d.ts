@@ -103,6 +103,7 @@ interface HardwareDebugResult {
 interface DeviceTestWindowResult {
   ok: boolean;
   code: string;
+  execution?: 'hardware' | 'simulation';
   windowId: 'mtp-code' | 'sram' | 'sfr' | 'writer1' | 'writer2';
   message: string;
   baseAddress: number;

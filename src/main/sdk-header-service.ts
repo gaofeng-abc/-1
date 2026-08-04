@@ -1,7 +1,7 @@
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
-import { basename, dirname, extname, join, normalize } from 'node:path';
-import { HK64S8X_HEADER_CODE } from '../shared/hk64s8x-definitions';
+import { basename, dirname, join, normalize } from 'node:path';
+import { createHk64s8xTargetHeaderCode, HK64S8X_HEADER_CODE } from '../shared/hk64s8x-definitions';
 import { stripUtf8Bom } from '../shared/text-encoding';
 
 export interface SdkHeaderServiceOptions {
@@ -19,6 +19,8 @@ export interface SdkHeaderConfig {
 
 export interface SdkHeaderInclude {
   roots: string[];
+  /** The configured SDK header always wins for #include "hk64s8x.h". */
+  sharedHeader: { includeName: string; sourceName: string; source: string } | null;
   virtualHeaders: Array<{ includeName: string; sourceName: string; source: string }>;
   fingerprintInputs: Array<{ sourceName: string; source: string }>;
 }
@@ -85,8 +87,8 @@ export async function getSdkHeaderConfig(): Promise<SdkHeaderConfig> {
 
 export async function saveSdkHeaderPath(headerPath: string): Promise<SdkHeaderConfig> {
   const normalizedPath = normalizeHeaderPath(headerPath);
-  if (normalizedPath && extname(normalizedPath).toLowerCase() !== '.h') {
-    throw new Error('Please select a C header file with the .h extension.');
+  if (normalizedPath && basename(normalizedPath).toLowerCase() !== 'hk64s8x.h') {
+    throw new Error('Please select the shared SDK header named hk64s8x.h.');
   }
 
   await writeIdeSettings({
@@ -96,17 +98,22 @@ export async function saveSdkHeaderPath(headerPath: string): Promise<SdkHeaderCo
   return getSdkHeaderConfig();
 }
 
-export async function loadSdkHeaderInclude(): Promise<SdkHeaderInclude> {
+export async function loadSdkHeaderInclude(targetMcu = 'HK64S103'): Promise<SdkHeaderInclude> {
   const config = await getSdkHeaderConfig();
-  const roots = config.includePath ? [config.includePath] : [];
-  const diskHeader = config.effectiveHeaderPath
+  const diskHeader = config.source === 'configured' && config.effectiveHeaderPath
     ? await readHeaderFile(config.effectiveHeaderPath, `sdk/${basename(config.effectiveHeaderPath)}`)
     : null;
-  const source = diskHeader?.source ?? HK64S8X_HEADER_CODE;
-  const sourceName = diskHeader?.sourceName ?? 'sdk/hk64s8x.h';
+  const source = diskHeader?.source ?? createHk64s8xTargetHeaderCode(targetMcu);
+  const sourceName = diskHeader?.sourceName ?? `sdk/${targetMcu}/hk64s8x.h`;
+  const sharedHeader = diskHeader
+    ? { includeName: 'hk64s8x.h', sourceName, source }
+    : null;
 
   return {
-    roots,
+    // The configured file is a single shared SDK header, not another broad
+    // project include directory. Other module headers remain project-owned.
+    roots: [],
+    sharedHeader,
     virtualHeaders: [
       { includeName: 'hk64s8x.h', sourceName, source },
       { includeName: 'hk8s8110x.h', sourceName, source }

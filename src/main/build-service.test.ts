@@ -19,21 +19,22 @@ afterEach(async () => {
 });
 
 describe('build service', () => {
-  it('resolves one external header path for every C source that includes it', async () => {
+  it('resolves the configured hk64s8x.h path for every C source before project copies', async () => {
     configureSdkHeaderService({ userDataPath: tempRoot });
-    const sharedHeaderPath = join(tempRoot, 'board.h');
+    const sharedHeaderPath = join(tempRoot, 'hk64s8x.h');
     await writeFile(sharedHeaderPath, '#define BOARD_LEVEL 0x2A\n', 'utf8');
     await saveSdkHeaderPath(sharedHeaderPath);
 
     const created = await createProjectOnDisk(tempRoot, 'ExternalHeader');
+    await writeFile(join(tempRoot, 'include', 'hk64s8x.h'), '#define BOARD_LEVEL 0x11\n', 'utf8');
     await writeFile(
       join(tempRoot, 'src', 'main.c'),
-      '#include "board.h"\nvoid main(void) { PA = BOARD_LEVEL; }\n',
+      '#include "hk64s8x.h"\nvoid main(void) { PA = BOARD_LEVEL; }\n',
       'utf8'
     );
     await writeFile(
       join(tempRoot, 'src', 'helper.c'),
-      '#include "board.h"\nvoid helper(void) { PA = BOARD_LEVEL; }\n',
+      '#include "hk64s8x.h"\nvoid helper(void) { PA = BOARD_LEVEL; }\n',
       'utf8'
     );
     const loaded = await loadProjectFromFile(created.projectPath);
@@ -46,6 +47,26 @@ describe('build service', () => {
     expect(result.diagnostics.filter((diagnostic) => diagnostic.code === 'C_INCLUDE_NOT_FOUND')).toEqual([]);
     await expect(readFile(join(tempRoot, 'build', 'main.asm'), 'utf8')).resolves.toContain('MOV A, #0x2A');
     await expect(readFile(join(tempRoot, 'build', 'helper.asm'), 'utf8')).resolves.toContain('MOV A, #0x2A');
+  });
+
+  it('rejects non-SDK files as the shared header selection', async () => {
+    configureSdkHeaderService({ userDataPath: tempRoot });
+
+    await expect(saveSdkHeaderPath(join(tempRoot, 'board.h'))).rejects.toThrow('hk64s8x.h');
+  });
+
+  it('provides a target-specific macro through the built-in shared header', async () => {
+    const created = await createProjectOnDisk(tempRoot, 'TargetHeader', 'HK64S8101');
+    await writeFile(
+      join(tempRoot, 'src', 'main.c'),
+      '#include "hk64s8x.h"\nint main(void) { PA = HK64S8X_TARGET_HK64S8101; while (1) { PA = 0; } }\n',
+      'utf8'
+    );
+
+    const result = await buildProject(created.projectPath);
+
+    expect(result.success).toBe(true);
+    await expect(readFile(join(tempRoot, 'build', 'main.asm'), 'utf8')).resolves.toContain('MOV A, #0x01');
   });
 
   it('builds C sources into HK ASM and text artifacts', async () => {
@@ -109,6 +130,51 @@ describe('build service', () => {
     await expect(readFile(join(tempRoot, 'build', 'Blink.build-manifest.json'), 'utf8')).resolves.toContain(
       '"inputFingerprint"'
     );
+  });
+
+  it('applies generated C optimization and distinguishes strict warning levels', async () => {
+    const created = await createProjectOnDisk(tempRoot, 'Optimization');
+    await writeFile(
+      join(tempRoot, 'src', 'main.c'),
+      `#include "hk64s8x.h"
+unsigned char value;
+
+int main(void) {
+    value = 0;
+    while (1) {
+        value = value;
+        value = 0;
+    }
+}
+`,
+      'utf8'
+    );
+
+    const baseline = await buildProject(created.projectPath);
+    const baselineBinary = await readFile(join(tempRoot, 'build', 'main.bin'));
+    expect(baseline.success).toBe(true);
+    expect(baseline.diagnostics.some((diagnostic) => diagnostic.code === 'C_SELF_ASSIGNMENT')).toBe(false);
+
+    const project = (await loadProjectFromFile(created.projectPath)).project;
+    project.build.optimization = 'size';
+    project.build.warningLevel = 'all';
+    await saveProjectToFile(created.projectPath, project);
+    const optimized = await buildProject(created.projectPath);
+    const optimizedBinary = await readFile(join(tempRoot, 'build', 'main.bin'));
+    const optimizedAsm = await readFile(join(tempRoot, 'build', 'main.asm'), 'utf8');
+
+    expect(optimized.success).toBe(true);
+    expect(optimizedBinary.byteLength).toBeLessThan(baselineBinary.byteLength);
+    expect(optimizedAsm).toContain('CLR value');
+    expect(optimized.transcript.some((line) =>
+      line.startsWith('Optimization (size):') && line.includes('folded zero store to CLR')
+    )).toBe(true);
+    expect(optimized.diagnostics).toContainEqual(expect.objectContaining({ code: 'C_SELF_ASSIGNMENT' }));
+
+    project.build.warningLevel = 'none';
+    await saveProjectToFile(created.projectPath, project);
+    const warningsHidden = await buildProject(created.projectPath);
+    expect(warningsHidden.diagnostics.some((diagnostic) => diagnostic.code === 'C_SELF_ASSIGNMENT')).toBe(false);
   });
 
   it('uses project output settings to select generated artifacts', async () => {

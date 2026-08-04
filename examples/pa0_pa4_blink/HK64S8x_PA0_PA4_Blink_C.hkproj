@@ -14,17 +14,10 @@
     {
       "path": "src/main.c",
       "type": "c",
-      "role": "source"
-    },
-    {
-      "path": "include/hk64s8x.h",
-      "type": "header",
-      "role": "include"
+      "role": "main"
     }
   ],
-  "includePaths": [
-    "include"
-  ],
+  "includePaths": [],
   "defines": {
     "F_CPU": "16000000",
     "LED_MASK": "0x1F"

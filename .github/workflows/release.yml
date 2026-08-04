@@ -48,6 +48,31 @@ jobs:
           }
           "value=$version" >> $env:GITHUB_OUTPUT
 
+      - name: Prepare current release notes
+        shell: pwsh
+        run: |
+          $version = '${{ steps.version.outputs.value }}'
+          $lines = Get-Content -LiteralPath CHANGELOG.md
+          $start = -1
+          $end = $lines.Count
+          for ($index = 0; $index -lt $lines.Count; $index++) {
+            if ($lines[$index] -match "^##\s+$([regex]::Escape($version))(?:\s|$)") {
+              $start = $index
+              break
+            }
+          }
+          if ($start -lt 0) {
+            throw "CHANGELOG.md does not contain a section for $version."
+          }
+          for ($index = $start + 1; $index -lt $lines.Count; $index++) {
+            if ($lines[$index] -match '^##\s+') {
+              $end = $index
+              break
+            }
+          }
+          New-Item -ItemType Directory -Force -Path ci | Out-Null
+          $lines[$start..($end - 1)] | Set-Content -LiteralPath ci/release-notes.md -Encoding utf8
+
       - name: Build application
         run: npm run build
 
@@ -109,8 +134,8 @@ jobs:
         with:
           tag_name: v${{ steps.version.outputs.value }}
           name: HK64S8x C IDE v${{ steps.version.outputs.value }}
-          body_path: CHANGELOG.md
-          generate_release_notes: true
+          body_path: ci/release-notes.md
+          generate_release_notes: false
           fail_on_unmatched_files: true
           files: |
             release/${{ steps.version.outputs.value }}/HK64S8x_C_IDE Setup ${{ steps.version.outputs.value }}.exe

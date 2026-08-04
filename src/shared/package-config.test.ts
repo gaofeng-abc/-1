@@ -66,6 +66,10 @@ describe('package electron entry', () => {
     expect(pkg.build?.extraResources).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
+          from: 'mcu',
+          to: 'mcu'
+        }),
+        expect.objectContaining({
           from: 'build/Kun-0.2.23-runtime.zip',
           to: 'Kun-0.2.23-runtime.zip'
         })

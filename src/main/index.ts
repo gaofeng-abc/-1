@@ -115,13 +115,13 @@ ipcMain.handle('app:getSdkHeaderConfig', () =>
 
 ipcMain.handle('app:selectSdkHeaderPath', async () => {
   const selection = await dialog.showOpenDialog({
-    title: 'Select shared C header',
+    title: 'Select shared hk64s8x.h SDK header',
     properties: ['openFile'],
-    filters: [{ name: 'C Header', extensions: ['h'] }]
+    filters: [{ name: 'HK64S8x SDK Header', extensions: ['h'] }]
   });
 
   if (selection.canceled || selection.filePaths.length === 0) {
-    return { ok: false, error: { code: 'SDK_HEADER_SELECT_CANCELED', message: 'Select shared C header canceled.' } };
+    return { ok: false, error: { code: 'SDK_HEADER_SELECT_CANCELED', message: 'Select hk64s8x.h SDK header canceled.' } };
   }
 
   return toIpcResult(() => saveSdkHeaderPath(selection.filePaths[0]));

@@ -2758,6 +2758,43 @@ button:disabled .solid-ide-icon {
   flex: 1;
 }
 
+.test-execution-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 26px;
+  padding: 4px 8px;
+  border: 1px solid #d6e5f2;
+  background: #f8fbfe;
+  color: #526474;
+  font-size: 11px;
+}
+
+.test-execution-status strong {
+  color: #334455;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.test-execution-status.hardware {
+  border-color: #b9dbc7;
+  background: #f3fbf5;
+}
+
+.test-execution-status.hardware strong {
+  color: #19713b;
+}
+
+.test-execution-status.simulation {
+  border-color: #e4c995;
+  background: #fffaf0;
+}
+
+.test-execution-status.simulation strong {
+  color: #95630d;
+}
+
 .test-window-tabs button.active {
   border-color: #8dbbe0;
   background: #e7f2fd;
@@ -6003,8 +6040,11 @@ textarea:focus,
   box-shadow: 0 12px 24px rgba(29, 63, 88, 0.12);
 }
 
-.manual-cover-title {
+.workbench-dialog .manual-cover-title {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  min-height: 0;
   gap: 8px;
   margin: 0 0 18px;
   padding: 24px 24px 20px;

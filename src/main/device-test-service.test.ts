@@ -75,18 +75,23 @@ describe('device test service', () => {
     expect(mtp).toMatchObject({
       ok: true,
       code: 'TEST_WINDOW_SNAPSHOT',
+      execution: 'hardware',
       windowId: 'mtp-code',
       baseAddress: 0x0000,
       bytes: [0x10, 0x11, 0x12]
     });
     expect(sram).toMatchObject({
       ok: true,
+      code: 'TEST_WINDOW_SNAPSHOT',
+      execution: 'hardware',
       windowId: 'sram',
       baseAddress: 0x80,
       bytes: [0x80, 0x81]
     });
     expect(sfr).toMatchObject({
       ok: true,
+      code: 'TEST_WINDOW_SNAPSHOT',
+      execution: 'hardware',
       windowId: 'sfr',
       baseAddress: 0x00,
       bytes: [0x01, 0x02]
@@ -119,7 +124,8 @@ describe('device test service', () => {
 
     expect(result).toMatchObject({
       ok: true,
-      code: 'TEST_WINDOW_SNAPSHOT',
+      code: 'TEST_WINDOW_SIMULATED',
+      execution: 'simulation',
       windowId: 'mtp-code',
       baseAddress: 0x0000,
       bytes: [0x6c, 0x72, 0x35]
@@ -150,14 +156,16 @@ describe('device test service', () => {
 
     expect(sram).toMatchObject({
       ok: true,
-      code: 'TEST_WINDOW_SNAPSHOT',
+      code: 'TEST_WINDOW_SIMULATED',
+      execution: 'simulation',
       windowId: 'sram',
       baseAddress: 0x80,
       bytes: [0x00, 0x00, 0x00, 0x00]
     });
     expect(sfr).toMatchObject({
       ok: true,
-      code: 'TEST_WINDOW_SNAPSHOT',
+      code: 'TEST_WINDOW_SIMULATED',
+      execution: 'simulation',
       windowId: 'sfr',
       baseAddress: 0x00,
       bytes: [0x00, 0x00, 0x00, 0x00]
@@ -191,7 +199,8 @@ describe('device test service', () => {
 
     expect(sram).toMatchObject({
       ok: true,
-      code: 'TEST_WINDOW_SNAPSHOT',
+      code: 'TEST_WINDOW_SIMULATED',
+      execution: 'simulation',
       windowId: 'sram',
       baseAddress: 0x80,
       bytes: [0x44, 0x00]
@@ -211,7 +220,8 @@ describe('device test service', () => {
 
     expect(result).toMatchObject({
       ok: true,
-      code: 'TEST_WRITER_PROGRAMMED',
+      code: 'TEST_WRITER_SIMULATED',
+      execution: 'simulation',
       windowId: 'writer2',
       baseAddress: 0,
       bytes: [0x00, 0x00, 0x00, 0x00]

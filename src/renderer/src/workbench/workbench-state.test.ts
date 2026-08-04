@@ -2420,6 +2420,7 @@ describe('workbench state', () => {
       type: 'test-window-result',
       success: true,
       windowId: 'sram',
+      execution: 'hardware',
       message: 'SRAM snapshot read.',
       bytes: [0x80, 0x81],
       logLines: ['TX AA6104000080004000', 'RX AAE10300008081']
@@ -2428,6 +2429,7 @@ describe('workbench state', () => {
     expect(state.activeSection).toBe('test-mode');
     expect(state.activeBottomPanel).toBe('test');
     expect(state.activeTestWindow).toBe('sram');
+    expect(state.testWindowExecutions.sram).toBe('hardware');
     expect(state.testWindowSnapshots.sram).toEqual([0x80, 0x81]);
     expect(state.testLogLines).toEqual([
       '[test] SRAM snapshot read.',

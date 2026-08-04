@@ -48,7 +48,7 @@ export async function createProjectInputFingerprint(
     }
   }
 
-  const sdkHeaderInclude = await loadSdkHeaderInclude();
+  const sdkHeaderInclude = await loadSdkHeaderInclude(project.target.mcu);
   for (const input of sdkHeaderInclude.fingerprintInputs) {
     hash.update(`\0sdk\0${input.sourceName}\0`);
     hash.update(input.source);

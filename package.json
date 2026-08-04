@@ -1,7 +1,7 @@
 {
   "name": "hk64s8x-c-compiler-ide",
   "productName": "HK64S8x_C_IDE",
-  "version": "0.0.47",
+  "version": "0.0.48",
   "private": true,
   "type": "module",
   "description": "Electron + React + TypeScript IDE for HK64S8x C/ASM development.",
@@ -13,6 +13,7 @@
     "check:encoding": "node scripts/check-encoding.cjs",
     "dist": "node scripts/run-utf8.cjs npm run build && node scripts/run-utf8.cjs npm run build:kun-runtime && node scripts/run-utf8.cjs electron-builder --win --x64 --publish never",
     "dist:fast": "node scripts/run-utf8.cjs electron-vite build && node scripts/run-utf8.cjs npm run build:kun-runtime && node scripts/run-utf8.cjs electron-builder --win --x64 --publish never",
+    "release:source": "node scripts/create-release-source-archives.cjs",
     "cli": "node out/main/cli.js",
     "smoke:runtime": "node scripts/run-utf8.cjs electron .codex-run/keil-mdk-runtime-check.cjs",
     "test": "node scripts/run-utf8.cjs vitest run",
@@ -23,7 +24,7 @@
     "appId": "com.hk64s8x.compiler.ide",
     "productName": "HK64S8x_C_IDE",
     "directories": {
-      "output": "release/0.0.47"
+      "output": "release/0.0.48"
     },
     "compression": "maximum",
     "afterPack": "scripts/after-pack.cjs",
@@ -33,6 +34,10 @@
       "package.json"
     ],
     "extraResources": [
+      {
+        "from": "mcu",
+        "to": "mcu"
+      },
       {
         "from": "build/Kun-0.2.23-runtime.zip",
         "to": "Kun-0.2.23-runtime.zip"

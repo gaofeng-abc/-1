@@ -19,6 +19,10 @@ import {
   type CSourceMapEntry
 } from '../shared/compiler/c-frontend';
 import {
+  optimizeGeneratedAsm,
+  type GeneratedAsmOptimizationResult
+} from '../shared/compiler/asm-optimizer';
+import {
   createProjectInputFingerprint,
   getProjectBuildManifestPath,
   type ProjectBuildManifest
@@ -26,6 +30,7 @@ import {
 import { loadProjectFromFile } from './project-service';
 import { stripUtf8Bom } from '../shared/text-encoding';
 import { loadSdkHeaderInclude, tryReadSdkRootFile, type SdkHeaderInclude } from './sdk-header-service';
+import { loadMcuCodeRange } from './mcu-resource-service';
 
 export type BuildArtifactKind = 'asm' | 'bin' | 'hex' | 'map' | 'lst' | 'sym' | 'sourcemap' | 'manifest';
 
@@ -137,8 +142,9 @@ export async function buildProject(
   const loaded = await loadProjectFromFile(projectPath);
   const projectRoot = dirname(projectPath);
   const buildPath = join(projectRoot, loaded.project.build.buildPath);
-  const codeRange = loadMcuCodeRange(loaded.project.target.mcu);
-  const sdkHeaderInclude = await loadSdkHeaderInclude();
+  const mcuCodeRange = loadMcuCodeRange(loaded.project.target.mcu, loaded.project.target.mtpBytes);
+  const codeRange = mcuCodeRange.codeRange;
+  const sdkHeaderInclude = await loadSdkHeaderInclude(loaded.project.target.mcu);
   let diagnostics: Array<CDiagnostic | AsmDiagnostic> = [];
   const artifacts: BuildArtifact[] = [];
   const sourceMap: BuildSourceMapEntry[] = [];
@@ -148,6 +154,7 @@ export async function buildProject(
       ? `Compiling selected file(s) in '${loaded.project.name}'`
       : `Rebuilding '${loaded.project.name}'`
   ];
+  if (mcuCodeRange.warning) transcript.push(`Warning: ${mcuCodeRange.warning}`);
   const outputSettings = getBuildOutputSettings(loaded.project.build);
   transcript.push(
     `Build options: optimization=${loaded.project.build.optimization}, warnings=${loaded.project.build.warningLevel}, labels=${loaded.project.build.labelsCaseSensitive ? 'case-sensitive' : 'case-insensitive'}`
@@ -266,15 +273,34 @@ export async function buildProject(
       const externalFunctions = allExternalFunctions.filter((signature) =>
         !input.signatures.some((local) => local.name === signature.name)
       );
-      const compiled = compileCToAsm(input.expandedSource, {
+      const compiledBase = compileCToAsm(input.expandedSource, {
         sourceName: sourceFile.path,
         defines: loaded.project.defines,
         dataBaseAddress: dataCursor,
         emitEntryPoint: sourceFile.role === 'main',
         externalFunctions
       });
+      const optimization = optimizeGeneratedAsm(compiledBase.asm, loaded.project.build.optimization);
+      const compiled: CCompileResult = {
+        ...compiledBase,
+        asm: optimization.asm,
+        sourceMap: remapCSourceMapForOptimization(compiledBase.sourceMap, optimization)
+      };
+      if (loaded.project.build.optimization !== 'none') {
+        transcript.push(
+          `Optimization (${loaded.project.build.optimization}): ${optimization.applied.length > 0
+            ? optimization.applied.join(', ')
+            : 'no applicable generated-ASM transformations'}`
+        );
+      }
       diagnostics.push(...compiled.diagnostics);
-      const cDiagnostics = [...input.includeDiagnostics, ...compiled.diagnostics];
+      const strictWarnings = loaded.project.build.warningLevel === 'all'
+        ? collectStrictCWarnings(source, sourceFile.path)
+        : [];
+      if (loaded.project.build.warningLevel === 'all') {
+        diagnostics.push(...strictWarnings);
+      }
+      const cDiagnostics = [...input.includeDiagnostics, ...compiled.diagnostics, ...strictWarnings];
       totalRwDataBytes += compiled.symbols.reduce((sum, symbol) => sum + Math.max(0, symbol.initializedBytes), 0);
       totalZiDataBytes += compiled.symbols.reduce((sum, symbol) => sum + Math.max(0, symbol.zeroInitializedBytes), 0);
       maxSfrAddress = Math.max(maxSfrAddress, maxRegisterAddress(compiled.symbols));
@@ -890,6 +916,96 @@ function createCBuildSourceMap(
   });
 }
 
+function remapCSourceMapForOptimization(
+  sourceMap: CSourceMapEntry[],
+  optimization: GeneratedAsmOptimizationResult
+): CSourceMapEntry[] {
+  const optimizedLineByOriginalLine = new Map<number, number>();
+  for (const [optimizedLine, originalLine] of optimization.sourceLineMap) {
+    if (!optimizedLineByOriginalLine.has(originalLine)) {
+      optimizedLineByOriginalLine.set(originalLine, optimizedLine);
+    }
+  }
+  const optimizedLines = optimization.asm.split(/\r?\n/);
+
+  return sourceMap.flatMap((entry) => {
+    const asmLine = optimizedLineByOriginalLine.get(entry.asmLine);
+    if (!asmLine) return [];
+    return [{
+      ...entry,
+      asmLine,
+      asmText: optimizedLines[asmLine - 1]?.trim() ?? entry.asmText
+    }];
+  });
+}
+
+function collectStrictCWarnings(source: string, sourceName: string): CDiagnostic[] {
+  const diagnostics: CDiagnostic[] = [];
+  const includeLines = new Map<string, number>();
+  let inBlockComment = false;
+
+  for (const [index, rawLine] of source.split(/\r?\n/).entries()) {
+    const lineNumber = index + 1;
+    let line = rawLine;
+    if (inBlockComment) {
+      const end = line.indexOf('*/');
+      if (end < 0) continue;
+      line = line.slice(end + 2);
+      inBlockComment = false;
+    }
+    const blockStart = line.indexOf('/*');
+    if (blockStart >= 0) {
+      const end = line.indexOf('*/', blockStart + 2);
+      if (end < 0) {
+        line = line.slice(0, blockStart);
+        inBlockComment = true;
+      } else {
+        line = `${line.slice(0, blockStart)}${line.slice(end + 2)}`;
+      }
+    }
+    line = line.replace(/\/\/.*$/, '');
+
+    const include = /^\s*#include\s+["<]([^">]+)[">]/.exec(line);
+    if (include) {
+      const priorLine = includeLines.get(include[1]);
+      if (priorLine !== undefined) {
+        diagnostics.push({
+          severity: 'warning',
+          code: 'C_DUPLICATE_INCLUDE',
+          message: `Header '${include[1]}' was already included on line ${priorLine}.`,
+          sourceName,
+          line: lineNumber
+        });
+      } else {
+        includeLines.set(include[1], lineNumber);
+      }
+    }
+
+    const selfAssignment = /^\s*([A-Za-z_]\w*)\s*=\s*\1\s*;\s*$/.exec(line);
+    if (selfAssignment) {
+      diagnostics.push({
+        severity: 'warning',
+        code: 'C_SELF_ASSIGNMENT',
+        message: `Self-assignment '${selfAssignment[1]} = ${selfAssignment[1]}' has no effect.`,
+        sourceName,
+        line: lineNumber
+      });
+    }
+
+    if (/^\s*while\s*\(\s*1\s*\)\s*\{\s*\}\s*$/.test(line)) {
+      diagnostics.push({
+        severity: 'warning',
+        code: 'C_EMPTY_INFINITE_LOOP',
+        message: 'Empty while(1) loop has no observable work.',
+        sourceName,
+        line: lineNumber
+      });
+    }
+  }
+
+  return diagnostics;
+}
+
 function createAsmBuildSourceMap(
   asmSourceMap: AsmSourceMapEntry[],
   diagnostics: AsmDiagnostic[],
@@ -1055,6 +1171,14 @@ function createIncludeResolver(
   sdkHeaderInclude?: SdkHeaderInclude
 ): (includePath: string, fromSourceName: string) => { sourceName: string; source: string } | null {
   return (includePath, fromSourceName) => {
+    const normalizedIncludeName = normalize(includePath).replace(/\\/g, '/').split('/').at(-1)?.toLowerCase() ?? '';
+    if (normalizedIncludeName === 'hk64s8x.h' && sdkHeaderInclude?.sharedHeader) {
+      return {
+        sourceName: sdkHeaderInclude.sharedHeader.sourceName,
+        source: sdkHeaderInclude.sharedHeader.source
+      };
+    }
+
     const sourceDir = dirname(fromSourceName);
     const candidatePaths: Array<{ sourceName: string; absolutePath: string }> = [
       {
@@ -1089,7 +1213,6 @@ function createIncludeResolver(
       if (resolved) return resolved;
     }
 
-    const normalizedIncludeName = normalize(includePath).replace(/\\/g, '/').split('/').at(-1)?.toLowerCase() ?? '';
     const virtualHeader = sdkHeaderInclude?.virtualHeaders.find(
       (header) => header.includeName.toLowerCase() === normalizedIncludeName
     );
@@ -1102,37 +1225,6 @@ function createIncludeResolver(
 
     return null;
   };
-}
-
-function loadMcuCodeRange(mcu: string): { start: number; end: number } | undefined {
-  try {
-    const mcuPath = resolve(process.cwd(), 'mcu', `${mcu}.json`);
-    const parsed = JSON.parse(readFileSync(mcuPath, 'utf8')) as {
-      memory?: { code_range?: { start?: unknown; end?: unknown } };
-    };
-    const start = parseMcuAddress(parsed.memory?.code_range?.start);
-    const end = parseMcuAddress(parsed.memory?.code_range?.end);
-    if (typeof start === 'number' && typeof end === 'number') {
-      return { start, end };
-    }
-  } catch {
-    return undefined;
-  }
-
-  return undefined;
-}
-
-function parseMcuAddress(value: unknown): number | undefined {
-  if (typeof value === 'number') return value;
-  if (typeof value !== 'string') return undefined;
-  const normalizedValue = value.trim().replace(/H$/i, '');
-  if (normalizedValue.startsWith('0x') || normalizedValue.startsWith('0X')) {
-    return Number.parseInt(normalizedValue.slice(2), 16);
-  }
-  if (/^[0-9a-f]+$/i.test(normalizedValue)) {
-    return Number.parseInt(normalizedValue, 16);
-  }
-  return undefined;
 }
 
 function formatAddress(value: number): string {

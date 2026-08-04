@@ -1,7 +1,9 @@
+import { cp, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { basename, dirname, isAbsolute, join } from 'node:path';
 import { readProjectTextFile, writeProjectTextFile } from './project-file-service';
 import { loadProjectFromFile } from './project-service';
-import { assembleAsm } from '../shared/compiler/asm-assembler';
-import { compileCToAsm } from '../shared/compiler/c-frontend';
+import { buildProject } from './build-service';
 import {
   formatKunGenerationPolicy,
   hasMarkdownCodeFence,
@@ -136,7 +138,7 @@ export async function runKunGeneratePreview(
     provider: options.provider,
     maxRepairRounds: 3,
     approveToolCall: options.approveToolCall,
-    validate: async (candidate) => validateKunCandidate(candidate, targetFile)
+    validate: async (candidate) => validateKunCandidate(candidate, targetFile, request.projectPath)
   });
 
   const attempts = loop.attempts.map(toPreviewAttempt);
@@ -225,12 +227,13 @@ export async function runKunApplyPreview(
     };
   }
 
-  const validation = validateKunCandidate(
+  const validation = await validateKunCandidate(
     {
       language: request.language,
       content: request.content
     },
-    request.targetFile
+    request.targetFile,
+    request.projectPath
   );
   if (!validation.ok) {
     return {
@@ -256,7 +259,11 @@ export async function runKunApplyPreview(
   };
 }
 
-function validateKunCandidate(candidate: KunCandidate, targetFile: string): { ok: boolean; diagnostics: KunDiagnostic[] } {
+async function validateKunCandidate(
+  candidate: KunCandidate,
+  targetFile: string,
+  projectPath: string
+): Promise<{ ok: boolean; diagnostics: KunDiagnostic[] }> {
   const diagnostics: KunDiagnostic[] = [];
   const expectedLanguage = inferKunTargetLanguage(targetFile);
 
@@ -294,19 +301,59 @@ function validateKunCandidate(candidate: KunCandidate, targetFile: string): { ok
     return { ok: false, diagnostics };
   }
 
-  if (expectedLanguage === 'asm') {
-    const assembled = assembleAsm(candidate.content, { sourceName: targetFile });
-    return {
-      ok: assembled.diagnostics.every((diagnostic) => diagnostic.severity !== 'error'),
-      diagnostics: assembled.diagnostics.map((diagnostic) => ({ ...diagnostic }))
-    };
-  }
+  return validateCandidateProjectBuild(candidate, targetFile, projectPath);
+}
 
-  const compiled = compileCToAsm(candidate.content, { sourceName: targetFile });
-  return {
-    ok: compiled.diagnostics.every((diagnostic) => diagnostic.severity !== 'error'),
-    diagnostics: compiled.diagnostics.map((diagnostic) => ({ ...diagnostic }))
-  };
+/**
+ * Build a disposable copy so validation has the same SDK, includes, linker
+ * rules, and target limits as the project that would receive the preview.
+ */
+async function validateCandidateProjectBuild(
+  candidate: KunCandidate,
+  targetFile: string,
+  projectPath: string
+): Promise<{ ok: boolean; diagnostics: KunDiagnostic[] }> {
+  const loaded = await loadProjectFromFile(projectPath);
+  const projectRoot = dirname(projectPath);
+  const validationRoot = await mkdtemp(join(tmpdir(), 'hk64s8x-kun-validation-'));
+  const validationProjectPath = join(validationRoot, basename(projectPath));
+
+  try {
+    for (const includePath of loaded.project.includePaths) {
+      if (isAbsolute(includePath)) continue;
+      try {
+        await cp(join(projectRoot, includePath), join(validationRoot, includePath), {
+          recursive: true,
+          force: true
+        });
+      } catch {
+        // Missing optional paths are reported by the full validation build.
+      }
+    }
+
+    for (const file of loaded.project.files) {
+      const content = file.path === targetFile
+        ? candidate.content
+        : (await readProjectTextFile(projectPath, file.path)).content;
+      const destinationPath = join(validationRoot, file.path);
+      await mkdir(dirname(destinationPath), { recursive: true });
+      await writeFile(destinationPath, content, 'utf8');
+    }
+    await writeFile(validationProjectPath, `${JSON.stringify(loaded.project, null, 2)}\n`, 'utf8');
+
+    const build = await buildProject(validationProjectPath);
+    const diagnostics = build.diagnostics.map((diagnostic) => ({
+      severity: diagnostic.severity,
+      code: diagnostic.code,
+      message: diagnostic.message,
+      sourceName: diagnostic.sourceName,
+      line: diagnostic.line,
+      ...(diagnostic.column === undefined ? {} : { column: diagnostic.column })
+    }));
+    return { ok: build.success, diagnostics };
+  } finally {
+    await rm(validationRoot, { recursive: true, force: true });
+  }
 }
 
 function toPreviewAttempt(attempt: KunAgentAttempt): KunPreviewAttempt {

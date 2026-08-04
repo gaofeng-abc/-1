@@ -6,6 +6,9 @@ out/
 dist/
 /release/
 /build/kun-runtime-stage/
+/build/kun-runtime-stage-v*/
+/build/Kun-0.2.23-runtime.zip
+/build/.kun-runtime-archive.json
 examples/*/build/
 *.tsbuildinfo
 

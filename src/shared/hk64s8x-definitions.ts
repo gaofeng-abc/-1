@@ -288,3 +288,16 @@ static void delay_200ms(void)
 
 #endif /* HK64S8X_H */
 `;
+
+/**
+ * The register map is currently shared by the HK64S8x compiler backend. The
+ * target macro makes the selected profile explicit to C sources and lets the
+ * build fingerprint distinguish otherwise identical built-in headers.
+ */
+export function createHk64s8xTargetHeaderCode(targetMcu: string): string {
+  const targetMacro = targetMcu.replace(/[^A-Za-z0-9_]/g, '_').toUpperCase();
+  return `/* IDE target profile: ${targetMcu}. Verify peripheral differences against the production datasheet. */
+#define HK64S8X_TARGET_${targetMacro} 1
+
+${HK64S8X_HEADER_CODE}`;
+}

@@ -4642,8 +4642,8 @@ function SharedCHeaderPanel({
         <h3>{isChinese ? 'C \u516c\u5171\u5934\u6587\u4ef6' : 'C Shared Header'}</h3>
         <p className="settings-note">
           {isChinese
-            ? '\u8fd9\u91cc\u914d\u7f6e\u9879\u76ee\u5916\u90e8\u7684 .h \u6587\u4ef6\u8def\u5f84\u3002\u6bcf\u4e2a .c \u6587\u4ef6\u4ecd\u9700\u5728\u4ee3\u7801\u4e2d\u5199 #include "xxx.h"\uff0c\u7f16\u8bd1\u5668\u4f1a\u4ece\u8fd9\u4e2a\u8def\u5f84\u89e3\u6790\u5b83\u3002'
-            : 'Configure an external .h file for the project. Each .c file still writes #include "xxx.h"; the compiler resolves it from this path.'}
+              ? '\u8fd9\u91cc\u914d\u7f6e\u6240\u6709 C \u6587\u4ef6\u5171\u7528\u7684 hk64s8x.h \u8def\u5f84\u3002\u5de5\u7a0b\u65e0\u9700\u4fdd\u5b58 .h \u526f\u672c\uff0c\u4f46\u6bcf\u4e2a .c \u4ecd\u9700\u5199 #include "hk64s8x.h"\u3002'
+              : 'Configure the shared hk64s8x.h path. Projects need no header copy, but every .c file still writes #include "hk64s8x.h".'}
         </p>
         <div className="sdk-header-settings">
           <label>
@@ -4657,7 +4657,7 @@ function SharedCHeaderPanel({
           <div className="sdk-header-actions">
             <button className="panel-inline-button" onClick={panelActions.onBrowseSdkHeaderPath}>
               <FolderOpen size={13} />
-              <span>{isChinese ? '\u9009\u62e9 .h \u6587\u4ef6' : 'Choose .h file'}</span>
+              <span>{isChinese ? '\u9009\u62e9 hk64s8x.h' : 'Choose hk64s8x.h'}</span>
             </button>
             <button className="panel-inline-button" onClick={panelActions.onResetSdkHeaderPath}>
               <RefreshCw size={13} />
@@ -6816,6 +6816,7 @@ async function runActiveTestWindow(state: WorkbenchState, dispatch: Dispatch<Wor
       type: 'test-window-result',
       success: result.value.ok,
       windowId: result.value.windowId,
+      execution: result.value.execution,
       message: result.value.message,
       bytes: result.value.bytes,
       logLines: result.value.logLines
@@ -8137,6 +8138,13 @@ function renderBottomPanel(
   if (state.activeBottomPanel === 'test') {
     const activeWindow = testWindows.find((windowInfo) => windowInfo.id === state.activeTestWindow) ?? testWindows[0];
     const snapshot = state.testWindowSnapshots[state.activeTestWindow] ?? [];
+    const execution = state.testWindowExecutions[state.activeTestWindow];
+    const isChinese = state.interfaceSettings.language === 'zh-CN';
+    const executionLabel = execution === 'hardware'
+      ? (isChinese ? '\u786c\u4ef6\u6267\u884c' : 'Hardware execution')
+      : execution === 'simulation'
+        ? (isChinese ? '\u4ec5\u6a21\u62df\uff0c\u672a\u5199\u5165\u8bbe\u5907' : 'Simulation only')
+        : (isChinese ? '\u5c1a\u672a\u6267\u884c' : 'Not run');
 
     return (
       <div className="test-panel">
@@ -8155,6 +8163,10 @@ function renderBottomPanel(
             <Play size={13} />
             <span>Run Active</span>
           </button>
+        </div>
+        <div className={`test-execution-status ${execution ?? 'unknown'}`} role="status">
+          <span>{isChinese ? '\u6267\u884c\u6765\u6e90' : 'Execution source'}</span>
+          <strong>{executionLabel}</strong>
         </div>
         {(activeWindow.id === 'writer1' || activeWindow.id === 'writer2') && (
           <div className="test-window-options">

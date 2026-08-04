@@ -323,7 +323,8 @@ int main(void) {
       ok: true,
       result: {
         ok: true,
-        code: 'TEST_WINDOW_SNAPSHOT',
+        code: 'TEST_WINDOW_SIMULATED',
+        execution: 'simulation',
         windowId: 'sram',
         bytes: [0x00, 0x00, 0x00, 0x00]
       }

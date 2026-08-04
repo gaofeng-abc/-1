@@ -38,6 +38,7 @@ export type CommandId =
   | 'validate-data';
 
 export type TestWindowId = 'mtp-code' | 'sram' | 'sfr' | 'writer1' | 'writer2';
+export type TestWindowExecution = 'hardware' | 'simulation';
 export type ProjectWorkspaceTabId = 'project' | 'books' | 'functions' | 'templates';
 export type DockWindowId = 'project' | 'output' | 'memory' | 'registers' | 'variables' | 'code';
 export type UiChromeTarget = 'statusBar' | 'fileToolbar' | 'buildToolbar';
@@ -132,6 +133,7 @@ export interface WorkbenchState {
   testWriterIteration: number;
   testWriterWordCount: number;
   testWindowSnapshots: Record<TestWindowId, number[]>;
+  testWindowExecutions: Record<TestWindowId, TestWindowExecution | null>;
   testLogLines: string[];
 }
 
@@ -612,6 +614,7 @@ export type WorkbenchAction =
       type: 'test-window-result';
       success: boolean;
       windowId: TestWindowId;
+      execution?: TestWindowExecution;
       message: string;
       bytes: number[];
       logLines: string[];
@@ -737,6 +740,13 @@ export function createInitialWorkbenchState(): WorkbenchState {
       sfr: [],
       writer1: [],
       writer2: []
+    },
+    testWindowExecutions: {
+      'mtp-code': null,
+      sram: null,
+      sfr: null,
+      writer1: null,
+      writer2: null
     },
     testLogLines: [],
     logLines: []
@@ -1763,10 +1773,10 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         activeSection: 'test-mode',
         activeBottomPanel: 'test',
         activeTestWindow: action.windowId,
-        testWindowSnapshots: {
-          ...state.testWindowSnapshots,
-          [action.windowId]: [...action.bytes]
-        },
+          testWindowSnapshots: {
+            ...state.testWindowSnapshots,
+            [action.windowId]: [...action.bytes]
+          },
         testLogLines: [
           ...state.testLogLines,
           `[test] ${formatTestWindowLabel(action.windowId)} snapshot ${action.bytes.length} bytes`
@@ -1781,6 +1791,10 @@ export function workbenchReducer(state: WorkbenchState, action: WorkbenchAction)
         testWindowSnapshots: {
           ...state.testWindowSnapshots,
           [action.windowId]: [...action.bytes]
+        },
+        testWindowExecutions: {
+          ...state.testWindowExecutions,
+          [action.windowId]: action.execution ?? null
         },
         testLogLines: [`[test] ${action.message}`, ...action.logLines]
       };
