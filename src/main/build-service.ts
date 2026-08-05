@@ -145,6 +145,29 @@ export async function buildProject(
   const mcuCodeRange = loadMcuCodeRange(loaded.project.target.mcu, loaded.project.target.mtpBytes);
   const codeRange = mcuCodeRange.codeRange;
   const sdkHeaderInclude = await loadSdkHeaderInclude(loaded.project.target.mcu);
+  if (sdkHeaderInclude.configurationError) {
+    return {
+      success: false,
+      projectPath,
+      diagnostics: [
+        {
+          severity: 'error',
+          code: 'SDK_HEADER_INVALID',
+          message: sdkHeaderInclude.configurationError,
+          sourceName: 'hk64s8x.h',
+          line: 1
+        }
+      ],
+      artifacts: [],
+      sourceMap: [],
+      transcript: [
+        `Rebuilding '${loaded.project.name}'`,
+        `SDK header configuration error: ${sdkHeaderInclude.configurationError}`,
+        'Build failed: 1 error(s), 0 warning(s)',
+        'FAILED'
+      ]
+    };
+  }
   let diagnostics: Array<CDiagnostic | AsmDiagnostic> = [];
   const artifacts: BuildArtifact[] = [];
   const sourceMap: BuildSourceMapEntry[] = [];

@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -26,6 +26,7 @@ describe('build service', () => {
     await saveSdkHeaderPath(sharedHeaderPath);
 
     const created = await createProjectOnDisk(tempRoot, 'ExternalHeader');
+    await mkdir(join(tempRoot, 'include'), { recursive: true });
     await writeFile(join(tempRoot, 'include', 'hk64s8x.h'), '#define BOARD_LEVEL 0x11\n', 'utf8');
     await writeFile(
       join(tempRoot, 'src', 'main.c'),
@@ -55,11 +56,29 @@ describe('build service', () => {
     await expect(saveSdkHeaderPath(join(tempRoot, 'board.h'))).rejects.toThrow('hk64s8x.h');
   });
 
+  it('fails the build instead of silently falling back when the configured shared header disappears', async () => {
+    configureSdkHeaderService({ userDataPath: tempRoot });
+    const sharedHeaderPath = join(tempRoot, 'hk64s8x.h');
+    await writeFile(sharedHeaderPath, '#define BOARD_LEVEL 0x2A\n', 'utf8');
+    await saveSdkHeaderPath(sharedHeaderPath);
+    await rm(sharedHeaderPath);
+
+    const created = await createProjectOnDisk(tempRoot, 'MissingExternalHeader');
+    const result = await buildProject(created.projectPath);
+
+    expect(result.success).toBe(false);
+    expect(result.diagnostics).toContainEqual(expect.objectContaining({
+      code: 'SDK_HEADER_INVALID',
+      sourceName: 'hk64s8x.h'
+    }));
+    expect(result.transcript).toContain('Build failed: 1 error(s), 0 warning(s)');
+  });
+
   it('provides a target-specific macro through the built-in shared header', async () => {
     const created = await createProjectOnDisk(tempRoot, 'TargetHeader', 'HK64S8101');
     await writeFile(
       join(tempRoot, 'src', 'main.c'),
-      '#include "hk64s8x.h"\nint main(void) { PA = HK64S8X_TARGET_HK64S8101; while (1) { PA = 0; } }\n',
+      '#include "hk64s8x.h"\nint main(void) { uint8_t value = HK_BIT0; PA = value; PA = HK64S8X_TARGET_HK64S8101; while (1) { PA = 0; } }\n',
       'utf8'
     );
 
@@ -566,6 +585,7 @@ int main(void) {
 
   it('resolves ASM INCLUDE files from project include paths during build', async () => {
     const created = await createProjectOnDisk(tempRoot, 'AsmIncludePath');
+    await mkdir(join(tempRoot, 'include'), { recursive: true });
     await writeFile(
       created.projectPath,
       JSON.stringify(

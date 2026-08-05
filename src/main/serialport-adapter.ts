@@ -20,6 +20,12 @@ export const nodeSerialPortAdapter: SerialPortAdapter = {
       stopBits: options.stopBits ?? 1,
       autoOpen: false
     });
+    // Attach the listener before opening. Native serialport can emit an
+    // asynchronous error during open/drain before the transport wrapper has
+    // been constructed; EventEmitter would otherwise terminate the process.
+    port.on('error', () => {
+      // The open/drain callback carries the actionable error to the caller.
+    });
 
     await new Promise<void>((resolve, reject) => {
       port.open((error) => {

@@ -17,6 +17,7 @@ import {
   Hammer,
   Info,
   Download,
+  ExternalLink,
   Pencil,
   Pin,
   Play,
@@ -82,7 +83,8 @@ import {
   getHkCCompletionItems,
   getHkCMonarchLanguage,
   getHkCSignatureHelpItems,
-  getHoverMarkdown
+  getHoverMarkdown,
+  parseHkCStructContext
 } from './workbench/hk-language-service';
 import {
   getBottomPanelTabs,
@@ -179,9 +181,10 @@ let hkLanguagesRegistered = false;
 let hkCCompletionDefines: Record<string, string> = {};
 let hkCCompletionIncludeFiles: string[] = [];
 let hkCCompletionProjectSymbols: string[] = [];
+let hkCCompletionStructMembers: Record<string, import('./workbench/hk-language-service').HkStructMember[]> = {};
+let hkCCompletionStructVariables: Record<string, string> = {};
 const optionRegisters = getOptionRegisters(registerSetData);
 const debugSfrRegisters = getRegisterEntries(registerSetData, 'SFR');
-const appTitle = '\u822a\u987aC\u4ee3\u7801\u7f16\u8bd1\u5668 V0.0.28';
 interface DebugBuildContext {
   projectPath: string;
   project?: HkProjectV2;
@@ -613,6 +616,18 @@ async function checkUpdatesHelp(
   });
 }
 
+async function openUpdateUrl(url: string, dispatch: Dispatch<WorkbenchAction>): Promise<void> {
+  const result = await window.hkIde?.openExternalUrl(url);
+  if (result?.ok) {
+    dispatch({ type: 'append-log', line: `[help] Opened GitHub release link: ${url}` });
+    return;
+  }
+  const message = result
+    ? `${result.error.code}: ${result.error.message}`
+    : 'External link service is unavailable.';
+  dispatch({ type: 'append-log', line: `[help] ${message}` });
+}
+
 async function showAboutSystemHelp(
   language: InterfaceLanguage,
   targetMcu: string,
@@ -834,6 +849,9 @@ export function App(): JSX.Element {
     hkCCompletionDefines = state.project.defines;
     hkCCompletionIncludeFiles = collectProjectIncludeCompletionFiles(state);
     hkCCompletionProjectSymbols = functionEntries.map((entry) => entry.label);
+    const structContext = parseHkCStructContext(Object.values(state.editorFiles).map((file) => file.value));
+    hkCCompletionStructMembers = structContext.structMembers;
+    hkCCompletionStructVariables = structContext.structVariables;
   }, [functionEntries, state.editorFiles, state.project, state.project.files, state.project.includePaths, state.sdkHeaderConfig]);
 
   useEffect(() => {
@@ -2198,6 +2216,7 @@ export function App(): JSX.Element {
           onDiagnosticClick={handleDiagnosticClick}
           panelActions={panelActions}
           onCheckUpdates={checkUpdatesFromDialog}
+          onOpenExternalUrl={(url) => void openUpdateUrl(url, dispatch)}
           onClose={() => {
             if (menuDialog.kind === 'target-options' && targetOptionsSnapshotRef.current) {
               const snapshot = targetOptionsSnapshotRef.current;
@@ -3493,6 +3512,7 @@ function WorkbenchDialog({
   onDiagnosticClick,
   panelActions,
   onCheckUpdates,
+  onOpenExternalUrl,
   onClose,
   onAccept
 }: {
@@ -3508,6 +3528,7 @@ function WorkbenchDialog({
   onDiagnosticClick: (diagnostic: BuildDiagnosticInfo, index: number) => void;
   panelActions: Parameters<typeof renderBottomPanel>[2];
   onCheckUpdates: () => void;
+  onOpenExternalUrl: (url: string) => void;
   onClose: () => void;
   onAccept: () => void;
 }): JSX.Element {
@@ -3551,6 +3572,7 @@ function WorkbenchDialog({
               state={state}
               onDiagnosticClick={onDiagnosticClick}
               panelActions={panelActions}
+              onOpenExternalUrl={onOpenExternalUrl}
             />
           ) : null}
         </div>
@@ -3627,7 +3649,8 @@ function DialogDetails({
   updateCheckStage,
   state,
   onDiagnosticClick,
-  panelActions
+  panelActions,
+  onOpenExternalUrl
 }: {
   kind: MenuDialogKind;
   message: string;
@@ -3639,6 +3662,7 @@ function DialogDetails({
   state: WorkbenchState;
   onDiagnosticClick: (diagnostic: BuildDiagnosticInfo, index: number) => void;
   panelActions: Parameters<typeof renderBottomPanel>[2];
+  onOpenExternalUrl: (url: string) => void;
 }): JSX.Element {
   if (kind === 'target-options') {
     return (
@@ -4233,6 +4257,22 @@ function DialogDetails({
               {updateInfo.fallbackWarning ? <><span>{isChinese ? '\u7f51\u7edc\u68c0\u67e5' : 'Online check'}</span><code>{updateInfo.fallbackWarning}</code></> : null}
               {updateInfo.releaseNotes ? <><span>{isChinese ? '\u53d1\u5e03\u8bf4\u660e' : 'Release notes'}</span><code className="update-release-notes">{updateInfo.releaseNotes}</code></> : null}
             </div>
+            {updateInfo.source === 'github' && (updateInfo.releaseUrl || updateInfo.downloadUrl) ? (
+              <div className="update-actions">
+                {updateInfo.downloadUrl ? (
+                  <button className="panel-inline-button primary" onClick={() => onOpenExternalUrl(updateInfo.downloadUrl)}>
+                    <Download size={13} />
+                    <span>{isChinese ? '\u4e0b\u8f7d Windows \u5b89\u88c5\u5305' : 'Download Windows installer'}</span>
+                  </button>
+                ) : null}
+                {updateInfo.releaseUrl ? (
+                  <button className="panel-inline-button" onClick={() => onOpenExternalUrl(updateInfo.releaseUrl)}>
+                    <ExternalLink size={13} />
+                    <span>{isChinese ? '\u6253\u5f00 GitHub \u53d1\u5e03\u9875' : 'Open GitHub release page'}</span>
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
           </>
         ) : (
           <div className="update-empty">
@@ -4632,6 +4672,8 @@ function SharedCHeaderPanel({
   const isChinese = state.interfaceSettings.language === 'zh-CN';
   const sourceLabel = state.sdkHeaderConfig.source === 'configured'
     ? (isChinese ? '\u81ea\u5b9a\u4e49' : 'Configured')
+    : state.sdkHeaderConfig.source === 'invalid'
+      ? (isChinese ? '\u914d\u7f6e\u65e0\u6548' : 'Invalid configuration')
     : state.sdkHeaderConfig.source === 'default'
       ? (isChinese ? '\u9ed8\u8ba4' : 'IDE default')
       : (isChinese ? '\u5185\u7f6e' : 'Built-in');
@@ -4648,7 +4690,7 @@ function SharedCHeaderPanel({
         <div className="sdk-header-settings">
           <label>
             <span>{isChinese ? '\u5934\u6587\u4ef6\u8def\u5f84' : 'Header path'}</span>
-            <input value={state.sdkHeaderConfig.effectiveHeaderPath || (isChinese ? '\u672a\u8bbe\u7f6e' : 'Not configured')} readOnly />
+            <input value={state.sdkHeaderConfig.effectiveHeaderPath || state.sdkHeaderConfig.configuredHeaderPath || (isChinese ? '\u672a\u8bbe\u7f6e' : 'Not configured')} readOnly />
           </label>
           <label>
             <span>{isChinese ? '\u6765\u6e90' : 'Source'}</span>
@@ -4672,6 +4714,9 @@ function SharedCHeaderPanel({
               <span>{isChinese ? '\u6253\u5f00\u4f4d\u7f6e' : 'Open location'}</span>
             </button>
           </div>
+          {state.sdkHeaderConfig.error ? (
+            <p className="settings-note settings-error" role="alert">{state.sdkHeaderConfig.error}</p>
+          ) : null}
         </div>
       </div>
     </div>
@@ -4922,7 +4967,10 @@ function registerHkMonacoLanguages(): void {
         suggestions: getHkCCompletionItems({
           defines: hkCCompletionDefines,
           includeFiles: hkCCompletionIncludeFiles,
-          projectSymbols: hkCCompletionProjectSymbols
+          projectSymbols: hkCCompletionProjectSymbols,
+          structMembers: hkCCompletionStructMembers,
+          structVariables: hkCCompletionStructVariables,
+          memberAccess: getCMemberAccess(model, position)
         }).map((item) => ({
           label: item.label,
           kind: toMonacoCompletionKind(item.kind),
@@ -8215,6 +8263,12 @@ function renderBottomPanel(
       onDiagnosticClick={onDiagnosticClick}
     />
   );
+}
+
+function getCMemberAccess(model: monaco.editor.ITextModel, position: monaco.Position): string | undefined {
+  const prefix = model.getLineContent(position.lineNumber).slice(0, position.column - 1);
+  const match = /\b([A-Za-z_]\w*)\s*\.\s*(?:[A-Za-z_]\w*)?$/.exec(prefix);
+  return match?.[1];
 }
 
 function localizeDiagnosticSeverity(severity: string): string {

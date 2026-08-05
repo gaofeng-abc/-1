@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('hkIde', {
   closeApp: () => ipcRenderer.invoke('app:quit'),
   getUserManual: () => ipcRenderer.invoke('app:getUserManual'),
   openUserManual: () => ipcRenderer.invoke('app:openUserManual'),
+  openExternalUrl: (url: string) => ipcRenderer.invoke('app:openExternalUrl', url),
   checkUpdates: () => ipcRenderer.invoke('app:checkUpdates'),
   setWindowTheme: (backgroundColor: string, symbolColor: string) =>
     ipcRenderer.invoke('app:setWindowTheme', { backgroundColor, symbolColor }),

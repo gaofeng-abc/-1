@@ -5,7 +5,8 @@ import {
   getHkCMonarchLanguage,
   getHkCCompletionItems,
   getHkCSignatureHelpItems,
-  getHoverMarkdown
+  getHoverMarkdown,
+  parseHkCStructContext
 } from './hk-language-service';
 
 describe('HK Monaco language service helpers', () => {
@@ -56,6 +57,7 @@ describe('HK Monaco language service helpers', () => {
 
     expect(labels).toEqual(expect.arrayContaining([
       'struct',
+      'enum',
       'for',
       'switch',
       'typedef',
@@ -85,6 +87,28 @@ describe('HK Monaco language service helpers', () => {
       insertText: 'initClock',
       documentation: 'Project symbol initClock'
     });
+  });
+
+  it('parses struct declarations and offers members after a variable access', () => {
+    const context = parseHkCStructContext([`
+      struct GpioConfig {
+        unsigned char mode;
+        unsigned char pull;
+        unsigned int period;
+      };
+      struct GpioConfig cfg;
+    `]);
+
+    expect(context.structVariables).toEqual({ cfg: 'GpioConfig' });
+    expect(context.structMembers.GpioConfig).toEqual([
+      { name: 'mode', type: 'unsigned char' },
+      { name: 'pull', type: 'unsigned char' },
+      { name: 'period', type: 'unsigned int' }
+    ]);
+
+    const completions = getHkCCompletionItems({ ...context, memberAccess: 'cfg' });
+    expect(completions.map((item) => item.label)).toEqual(['mode', 'pull', 'period']);
+    expect(completions[2].documentation).toContain('unsigned int');
   });
 
   it('provides include file completion from project include paths and headers', () => {

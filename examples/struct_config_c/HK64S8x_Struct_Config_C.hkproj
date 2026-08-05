@@ -12,9 +12,7 @@
       "role": "main"
     }
   ],
-  "includePaths": [
-    "include"
-  ],
+  "includePaths": [],
   "defines": {},
   "build": {
     "buildPath": "build",

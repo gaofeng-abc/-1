@@ -91,9 +91,11 @@ describe('Kun AI window launcher', () => {
       expect(readFileSync(join(home, '.kun', 'default_workspace', 'AGENTS.md'), 'utf8')).toContain('4 \u4e2a\u9009\u9879');
       expect(readFileSync(join(home, '.kun', 'default_workspace', 'AGENTS.md'), 'utf8')).not.toContain('stm32f10x');
       expect(readFileSync(join(home, '.kun', 'default_workspace', 'AGENTS.md'), 'utf8')).not.toContain('STM32F103_TARGET_REQUIRED');
-      expect(readFileSync(join(home, '.kun', 'default_workspace', 'hk64s8x.h'), 'utf8')).toContain('#define PA_PIO');
-      expect(readFileSync(join(home, '.kun', 'default_workspace', 'hk64s8x.h'), 'utf8')).toContain('#define PB_POE');
-      expect(readFileSync(resolveKunDefaultWorkspaceProjectPath(home), 'utf8')).toContain('"mcu": "HK64S103"');
+       expect(() => readFileSync(join(home, '.kun', 'default_workspace', 'hk64s8x.h'), 'utf8')).toThrow();
+       const defaultProject = readFileSync(resolveKunDefaultWorkspaceProjectPath(home), 'utf8');
+       expect(defaultProject).toContain('"mcu": "HK64S103"');
+       expect(defaultProject).not.toContain('"path": "hk64s8x.h"');
+       expect(defaultProject).toContain('"includePaths": []');
       expect(readFileSync(join(home, 'Project', 'AGENTS.md'), 'utf8')).toContain('PA_POE');
     } finally {
       rmSync(home, { recursive: true, force: true });
@@ -112,7 +114,7 @@ describe('Kun AI window launcher', () => {
     expect(block).toContain('\u81ea\u5b9a\u4e49');
   });
 
-  it('refreshes an old Kun default workspace header with the complete HK64S8x definitions', async () => {
+  it('does not rewrite a user-owned Kun workspace header now that the IDE SDK is external', async () => {
     const home = mkdtempSync(join(tmpdir(), 'hk-kun-home-'));
     try {
       const workspace = join(home, '.kun', 'default_workspace');
@@ -122,9 +124,7 @@ describe('Kun AI window launcher', () => {
       await ensureKunAgentsInstructions('', home);
 
       const header = readFileSync(join(workspace, 'hk64s8x.h'), 'utf8');
-      expect(header).toContain('#define PA_PIO');
-      expect(header).toContain('#define PB_POE');
-      expect(header).toContain('#define HK_INTERRUPT_VECTOR');
+      expect(header).toBe('#define PA_POE (*(volatile unsigned char*)0x35)\n');
     } finally {
       rmSync(home, { recursive: true, force: true });
     }

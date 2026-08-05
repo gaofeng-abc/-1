@@ -81,6 +81,14 @@ export class SerialFlashTransport implements FlashTransport {
     this.port.on('data', (data: Uint8Array) => {
       this.rxBuffer = concatBytes(this.rxBuffer, data);
     });
+    // SerialPort emits an asynchronous error event in addition to callback
+    // failures. Keep it attached so a disconnected/invalid COM port cannot
+    // become an uncaught EventEmitter exception in the CLI or renderer.
+    this.port.on('error', () => {
+      // The command currently waiting on the transport will report the error
+      // through its callback or timeout; the listener prevents process-level
+      // crashes while that result is being assembled.
+    });
   }
 
   async clearInput(): Promise<void> {

@@ -30,6 +30,34 @@ describe('HK C frontend', () => {
     expect(result.asm).toContain('MOV A, #0x2A');
   });
 
+  it('lowers simple named enums to scalar constants and variables', () => {
+    const result = compileCToAsm(
+      `enum LedMode {
+          LED_OFF = 0,
+          LED_ON,
+          LED_ALERT = 0x2A
+       };
+
+       enum LedMode mode;
+
+       void main(void) {
+          mode = LED_ALERT;
+          PA_PIO = mode;
+       }`,
+      { sourceName: 'enum.c' }
+    );
+
+    expect(result.diagnostics.filter((diagnostic) => diagnostic.severity === 'error')).toEqual([]);
+    expect(result.symbols).toContainEqual(expect.objectContaining({
+      name: 'mode',
+      typeName: 'unsigned char',
+      size: 1
+    }));
+    expect(result.asm).toContain('MOV A, #0x2A');
+    expect(result.asm).toContain('MOV PA_PIO, A');
+    expect(assembleAsm(result.asm, { sourceName: 'enum.asm' }).diagnostics).toEqual([]);
+  });
+
   it('emits HK ASM for struct type, struct variable, and member writes', () => {
     const result = compileCToAsm(
       `struct LedConfig {

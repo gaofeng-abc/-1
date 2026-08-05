@@ -45,18 +45,21 @@ export async function getLatestGitHubRelease(
     throw new Error('GitHub latest release does not contain a valid version tag.');
   }
 
-  const releaseUrl = typeof payload.html_url === 'string' && payload.html_url.trim()
-    ? payload.html_url
+  const releaseUrl = typeof payload.html_url === 'string' && isAllowedGitHubReleaseUrl(payload.html_url.trim())
+    ? payload.html_url.trim()
     : HK64S8X_GITHUB_RELEASES_URL;
   const assets = Array.isArray(payload.assets) ? payload.assets : [];
   const releaseAssets = assets.flatMap(toReleaseAsset);
+  const selectedAsset = selectWindowsReleaseAsset(releaseAssets);
 
   return {
     version,
     releaseUrl,
     publishedAt: typeof payload.published_at === 'string' ? payload.published_at : '',
     releaseNotes: typeof payload.body === 'string' ? payload.body.trim() : '',
-    downloadUrl: selectWindowsReleaseAsset(releaseAssets)?.browserDownloadUrl ?? releaseUrl
+    downloadUrl: selectedAsset && isAllowedGitHubReleaseUrl(selectedAsset.browserDownloadUrl)
+      ? selectedAsset.browserDownloadUrl
+      : releaseUrl
   };
 }
 
@@ -80,6 +83,20 @@ export function selectWindowsReleaseAsset(assets: readonly GitHubReleaseAsset[])
 export function normalizeReleaseVersion(value: string): string | null {
   const match = /^v?(\d+(?:\.\d+){1,3})$/i.exec(value.trim());
   return match ? match[1] : null;
+}
+
+export function isAllowedGitHubReleaseUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:') return false;
+    const hostname = url.hostname.toLowerCase();
+    if (hostname === 'github.com') {
+      return /^\/gaofeng-abc\/\-1\/releases(?:\/|$)/i.test(url.pathname);
+    }
+    return hostname === 'objects.githubusercontent.com' || hostname === 'release-assets.githubusercontent.com';
+  } catch {
+    return false;
+  }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

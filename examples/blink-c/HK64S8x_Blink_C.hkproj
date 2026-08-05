@@ -10,16 +10,9 @@
       "path": "src/main.c",
       "type": "c",
       "role": "main"
-    },
-    {
-      "path": "include/hk64s8x.h",
-      "type": "header",
-      "role": "include"
     }
   ],
-  "includePaths": [
-    "include"
-  ],
+  "includePaths": [],
   "defines": {
     "F_CPU": "16000000",
     "USE_GPIO_BLINK": "1"

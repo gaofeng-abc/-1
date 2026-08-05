@@ -14,7 +14,8 @@ export interface SdkHeaderConfig {
   effectiveHeaderPath: string;
   includePath: string;
   exists: boolean;
-  source: 'configured' | 'default' | 'virtual';
+  source: 'configured' | 'default' | 'virtual' | 'invalid';
+  error?: string;
 }
 
 export interface SdkHeaderInclude {
@@ -23,6 +24,7 @@ export interface SdkHeaderInclude {
   sharedHeader: { includeName: string; sourceName: string; source: string } | null;
   virtualHeaders: Array<{ includeName: string; sourceName: string; source: string }>;
   fingerprintInputs: Array<{ sourceName: string; source: string }>;
+  configurationError?: string;
 }
 
 interface IdeSettingsFile {
@@ -62,14 +64,19 @@ export async function getSdkHeaderConfig(): Promise<SdkHeaderConfig> {
   const configuredHeaderPath = normalizeHeaderPath((await readIdeSettings()).sdkHeaderPath);
   const configuredExists = configuredHeaderPath ? await exists(configuredHeaderPath) : false;
   const defaultExists = defaultHeaderPath ? await exists(defaultHeaderPath) : false;
+  const configuredButUnavailable = Boolean(configuredHeaderPath && !configuredExists);
   const effectiveHeaderPath =
-    configuredHeaderPath && configuredExists
+    configuredButUnavailable
+      ? ''
+      : configuredHeaderPath && configuredExists
       ? configuredHeaderPath
       : defaultExists
         ? defaultHeaderPath
         : '';
   const source: SdkHeaderConfig['source'] =
-    configuredHeaderPath && configuredExists
+    configuredButUnavailable
+      ? 'invalid'
+      : configuredHeaderPath && configuredExists
       ? 'configured'
       : defaultExists
         ? 'default'
@@ -81,7 +88,10 @@ export async function getSdkHeaderConfig(): Promise<SdkHeaderConfig> {
     effectiveHeaderPath,
     includePath: effectiveHeaderPath ? dirname(effectiveHeaderPath) : '',
     exists: Boolean(effectiveHeaderPath),
-    source
+    source,
+    error: configuredButUnavailable
+      ? `Configured shared SDK header is unavailable: ${configuredHeaderPath}. Choose an existing hk64s8x.h or reset to the IDE default.`
+      : undefined
   };
 }
 
@@ -100,6 +110,15 @@ export async function saveSdkHeaderPath(headerPath: string): Promise<SdkHeaderCo
 
 export async function loadSdkHeaderInclude(targetMcu = 'HK64S103'): Promise<SdkHeaderInclude> {
   const config = await getSdkHeaderConfig();
+  if (config.source === 'invalid') {
+    return {
+      roots: [],
+      sharedHeader: null,
+      virtualHeaders: [],
+      fingerprintInputs: [],
+      configurationError: config.error ?? 'Configured shared SDK header is unavailable.'
+    };
+  }
   const diskHeader = config.source === 'configured' && config.effectiveHeaderPath
     ? await readHeaderFile(config.effectiveHeaderPath, `sdk/${basename(config.effectiveHeaderPath)}`)
     : null;

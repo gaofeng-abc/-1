@@ -92,6 +92,12 @@ class ScriptedSerialPort extends EventEmitter implements SerialPortLike {
   }
 }
 
+class FailingDrainSerialPort extends ScriptedSerialPort {
+  override drain(callback: (error?: Error | null) => void): void {
+    callback(new Error('Draining connection (FlushFileBuffers): Unknown error code 1'));
+  }
+}
+
 describe('flash program service', () => {
   it('reports a missing BIN artifact before touching transport', async () => {
     const created = await createProjectOnDisk(tempRoot, 'NoBuild');
@@ -300,6 +306,26 @@ describe('flash program service', () => {
     expect(result.logLines).toContain('[flash] Auto-connected COM6.');
     expect(badPort.closeCount).toBe(1);
     expect(goodPort.closeCount).toBe(1);
+  });
+
+  it('converts a native serial drain exception into a transport result', async () => {
+    const created = await createProjectOnDisk(tempRoot, 'DrainFailure');
+    await buildProject(created.projectPath);
+    const failingPort = new FailingDrainSerialPort([]);
+
+    const result = await programProjectMtp(created.projectPath, {
+      serialAdapter: {
+        list: async () => [{ path: 'COM2', manufacturer: 'Bridge', serialNumber: '' }],
+        open: () => failingPort
+      }
+    });
+
+    expect(result).toMatchObject({
+      ok: false,
+      code: 'FLASH_TRANSPORT_UNAVAILABLE'
+    });
+    expect(result.logLines.join('\n')).toContain('Draining connection');
+    expect(failingPort.closeCount).toBe(1);
   });
 
   it('classifies an automatic connection handshake NACK with the protocol status', async () => {

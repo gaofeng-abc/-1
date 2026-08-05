@@ -45,7 +45,12 @@ export type FlashCommandResult =
   | ({ ok: false } & FlashAckPayload)
   | { ok: false; transportError: FlashTransportError };
 
-export type FlashTransportError = 'TIMEOUT' | 'CRC_MISMATCH' | 'FRAME_HEADER_NOT_FOUND' | 'PAYLOAD_TOO_LARGE';
+export type FlashTransportError =
+  | 'TIMEOUT'
+  | 'CRC_MISMATCH'
+  | 'FRAME_HEADER_NOT_FOUND'
+  | 'PAYLOAD_TOO_LARGE'
+  | 'SERIAL_ERROR';
 
 export class FlashOperationCancelledError extends Error {
   constructor() {

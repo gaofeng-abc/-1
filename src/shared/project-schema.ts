@@ -137,7 +137,9 @@ export function createDefaultProject(name: string): HkProjectV2 {
         role: 'main'
       }
     ],
-    includePaths: ['include'],
+    // Projects do not need to copy hk64s8x.h. Optional module headers can be
+    // added later through Target Options when a project actually uses them.
+    includePaths: [],
     defines: {},
     build: {
       buildPath: 'build',
@@ -316,7 +318,7 @@ function normalizeIncludePath(value: unknown): string[] {
   }
 
   const path = readString(value, '');
-  return path ? [path] : ['include'];
+  return path ? [path] : [];
 }
 
 function parseMacroString(value: string): Record<string, string> {

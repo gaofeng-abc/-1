@@ -18,7 +18,7 @@ describe('project schema', () => {
       role: 'main'
     });
     expect(project.files.some((file) => file.type === 'header')).toBe(false);
-    expect(project.includePaths).toEqual(['include']);
+    expect(project.includePaths).toEqual([]);
     expect(project.build.outputFormat).toBe('BIN + HEX + MAP');
     expect(project.build.labelsCaseSensitive).toBe(true);
     expect(project.build.outputFiles).toEqual({

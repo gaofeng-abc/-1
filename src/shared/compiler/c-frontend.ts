@@ -193,7 +193,10 @@ export function applySimpleCPreprocessor(
       /^[A-Za-z_]\w*$/.test(name) && /^-?(?:0[xX][0-9A-Fa-f]+|0[bB][01]+|\d+)$/.test(value)
     )
   );
-  const lines = source.split(/\r\n|\r|\n/);
+  const enumExpandedSource = expandSimpleEnums(source, defines);
+  const lines = enumExpandedSource
+    .replace(/\benum\s+[A-Za-z_]\w*/g, 'unsigned char')
+    .split(/\r\n|\r|\n/);
   const withoutDirectives = lines.map((line) => {
     const includeMatch = /^\s*#\s*include\b.*$/.exec(line);
     if (includeMatch) return '';
@@ -219,6 +222,40 @@ export function applySimpleCPreprocessor(
     text = text.replace(new RegExp(`\\b${escapeRegExp(name)}\\b`, 'g'), value);
   }
   return text;
+}
+
+/**
+ * Lower the first-stage named enum subset to integer constants while keeping
+ * source line breaks intact for diagnostics and source maps.
+ */
+function expandSimpleEnums(source: string, defines: Map<string, string>): string {
+  const enumPattern = /\benum\s+[A-Za-z_]\w*\s*\{([\s\S]*?)\}\s*;/g;
+  return source.replace(enumPattern, (fullMatch, body: string) => {
+    let nextValue = 0;
+    for (const rawEntry of splitTopLevelCommaList(body)) {
+      const entry = rawEntry.trim();
+      if (!entry) continue;
+
+      const equalsIndex = entry.indexOf('=');
+      const name = (equalsIndex >= 0 ? entry.slice(0, equalsIndex) : entry).trim();
+      if (!/^[A-Za-z_]\w*$/.test(name)) continue;
+
+      let value = nextValue;
+      if (equalsIndex >= 0) {
+        const explicit = entry.slice(equalsIndex + 1).trim();
+        const parsed = parseCIntegerLiteral(explicit);
+        const defined = defines.get(explicit);
+        if (parsed !== null) value = parsed;
+        else if (defined !== undefined) value = parseCIntegerLiteral(defined) ?? nextValue;
+        else continue;
+      }
+
+      defines.set(name, String(value));
+      nextValue = value + 1;
+    }
+
+    return fullMatch.replace(/[^\r\n]/g, ' ');
+  });
 }
 
 export function compileCToAsm(source: string, options: CCompileOptions): CCompileResult {

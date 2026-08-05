@@ -267,6 +267,7 @@ interface HkIdeApi {
   closeApp: () => Promise<{ ok: true }>;
   getUserManual: () => Promise<IpcResult<{ manualPath: string; content: string }>>;
   openUserManual: () => Promise<IpcResult<{ manualPath: string }>>;
+  openExternalUrl: (url: string) => Promise<IpcResult<{ url: string }>>;
   checkUpdates: () => Promise<IpcResult<{
     currentVersion: string;
     latestVersion: string;
@@ -416,7 +417,8 @@ interface SdkHeaderConfigResult {
   effectiveHeaderPath: string;
   includePath: string;
   exists: boolean;
-  source: 'configured' | 'default' | 'virtual';
+  source: 'configured' | 'default' | 'virtual' | 'invalid';
+  error?: string;
 }
 
 declare global {

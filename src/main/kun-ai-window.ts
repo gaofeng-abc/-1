@@ -6,7 +6,6 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn, type ChildProcess } from 'node:child_process';
 import type { KunIdeBridgeStatus } from './kun-ide-bridge';
-import { HK64S8X_HEADER_CODE } from '../shared/hk64s8x-definitions';
 import {
   formatKunGenerationPolicy,
   formatKunMandatoryPreflightPolicy
@@ -311,9 +310,6 @@ async function ensureKunDefaultWorkspaceProject(home: string): Promise<void> {
   const workspace = join(home, '.kun', 'default_workspace');
   mkdirSync(workspace, { recursive: true });
 
-  const headerPath = join(workspace, 'hk64s8x.h');
-  await ensureKunDefaultWorkspaceHeader(headerPath);
-
   const mainPath = join(workspace, 'main.c');
   if (!existsSync(mainPath)) {
     await writeFile(mainPath, STARTUP_EXAMPLE_MAIN_CODE, 'utf8');
@@ -329,23 +325,6 @@ async function ensureKunDefaultWorkspaceProject(home: string): Promise<void> {
   }
 }
 
-async function ensureKunDefaultWorkspaceHeader(headerPath: string): Promise<void> {
-  let current = '';
-  try {
-    current = await readFile(headerPath, 'utf8');
-  } catch {
-    current = '';
-  }
-
-  const completeEnough =
-    current.includes('#define PA_PIO') &&
-    current.includes('#define PB_POE') &&
-    current.includes('#define HK_INTERRUPT_VECTOR');
-  if (completeEnough) return;
-
-  await writeFile(headerPath, HK64S8X_HEADER_CODE, 'utf8');
-}
-
 function createKunDefaultWorkspaceProject(): unknown {
   return {
     version: 2,
@@ -359,14 +338,9 @@ function createKunDefaultWorkspaceProject(): unknown {
         path: 'main.c',
         type: 'c',
         role: 'main'
-      },
-      {
-        path: 'hk64s8x.h',
-        type: 'header',
-        role: 'include'
       }
     ],
-    includePaths: ['.'],
+    includePaths: [],
     defines: {
       F_CPU: '16000000'
     },

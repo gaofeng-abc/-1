@@ -25,6 +25,14 @@ export interface HkCCompletionContext {
   defines?: Record<string, string>;
   includeFiles?: string[];
   projectSymbols?: string[];
+  structMembers?: Record<string, HkStructMember[]>;
+  structVariables?: Record<string, string>;
+  memberAccess?: string;
+}
+
+export interface HkStructMember {
+  name: string;
+  type: string;
 }
 
 export interface HkHoverContext {
@@ -129,6 +137,17 @@ export function getAsmCompletionItems(): HkCompletionItem[] {
 }
 
 export function getHkCCompletionItems(context: HkCCompletionContext = {}): HkCompletionItem[] {
+  if (context.memberAccess) {
+    const structType = context.structVariables?.[context.memberAccess] ?? context.memberAccess;
+    const members = findStructMembers(context.structMembers ?? {}, structType);
+    return members.map((member) => ({
+      label: member.name,
+      kind: 'Variable' as const,
+      insertText: member.name,
+      documentation: `Struct member ${member.name}: ${member.type}`
+    }));
+  }
+
   return [
     ...getHkCKeywords().map((keyword) => ({
       label: keyword,
@@ -242,6 +261,7 @@ export function getHkCMonarchLanguage(): HkMonarchLanguage {
 export function getHkCKeywords(): string[] {
   return [
     'struct',
+    'enum',
     'typedef',
     'unsigned',
     'char',
@@ -266,6 +286,63 @@ export function getHkCKeywords(): string[] {
     'break',
     'continue'
   ];
+}
+
+export function parseHkCStructContext(sources: string[]): {
+  structMembers: Record<string, HkStructMember[]>;
+  structVariables: Record<string, string>;
+} {
+  const structMembers: Record<string, HkStructMember[]> = {};
+  const structVariables: Record<string, string> = {};
+
+  for (const source of sources) {
+    for (const match of source.matchAll(/\bstruct\s+([A-Za-z_]\w*)\s*\{([\s\S]*?)\}/g)) {
+      const [, structName, body] = match;
+      const members = parseStructMembers(body);
+      if (members.length === 0) continue;
+      const existing = structMembers[structName] ?? [];
+      structMembers[structName] = mergeStructMembers(existing, members);
+    }
+
+    for (const match of source.matchAll(/\bstruct\s+([A-Za-z_]\w*)\s+([A-Za-z_]\w*)\s*(?:[=;,)]|$)/g)) {
+      structVariables[match[2]] = match[1];
+    }
+  }
+
+  return { structMembers, structVariables };
+}
+
+function parseStructMembers(body: string): HkStructMember[] {
+  const members: HkStructMember[] = [];
+
+  for (const declaration of body.split(';')) {
+    const normalized = declaration.replace(/\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '').trim();
+    if (!normalized) continue;
+
+    const match = /^(.*?)\s+([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?$/.exec(normalized);
+    if (!match) continue;
+
+    const [, type, name] = match;
+    members.push({ name, type: type.trim() });
+  }
+
+  return mergeStructMembers([], members);
+}
+
+function mergeStructMembers(existing: HkStructMember[], additions: HkStructMember[]): HkStructMember[] {
+  const byName = new Map(existing.map((member) => [member.name, member]));
+  for (const member of additions) byName.set(member.name, member);
+  return [...byName.values()];
+}
+
+function findStructMembers(
+  structMembers: Record<string, HkStructMember[]>,
+  structType: string
+): HkStructMember[] {
+  const exact = structMembers[structType];
+  if (exact) return exact;
+  const key = Object.keys(structMembers).find((candidate) => candidate.toLowerCase() === structType.toLowerCase());
+  return key ? structMembers[key] : [];
 }
 
 function createInstructionDocs(input: RawInstructionSet): InstructionDoc[] {

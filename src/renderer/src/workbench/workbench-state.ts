@@ -164,7 +164,8 @@ export interface SdkHeaderConfigState {
   effectiveHeaderPath: string;
   includePath: string;
   exists: boolean;
-  source: 'configured' | 'default' | 'virtual';
+  source: 'configured' | 'default' | 'virtual' | 'invalid';
+  error?: string;
 }
 
 export interface OptionVerifyMismatchInfo {

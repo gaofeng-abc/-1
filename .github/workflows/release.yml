@@ -143,6 +143,31 @@ jobs:
           git commit -m "ci: capture Windows packaging diagnostics ${{ github.run_id }}"
           git push origin "HEAD:refs/heads/$branch"
 
+      - name: Create source archives and verify release assets
+        shell: pwsh
+        run: |
+          $version = '${{ steps.version.outputs.value }}'
+          npm run release:source -- "release/$version"
+          $releaseDirectory = Join-Path 'release' $version
+          $expectedAssets = @(
+            "HK64S8x_C_IDE Setup $version.exe",
+            "HK64S8x_C_IDE Setup $version.exe.blockmap",
+            "HK64S8x_C_IDE $version.exe",
+            "HK64S8x_C_IDE-$version-source.zip",
+            "HK64S8x_C_IDE-$version-source.tar.gz"
+          )
+          foreach ($asset in $expectedAssets) {
+            $assetPath = Join-Path $releaseDirectory $asset
+            if (-not (Test-Path -LiteralPath $assetPath)) {
+              throw "Expected release asset was not created: $assetPath"
+            }
+          }
+          Get-ChildItem -LiteralPath $releaseDirectory -File |
+            Where-Object { $_.Name -ne 'SHA256SUMS.txt' } |
+            Get-FileHash -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLowerInvariant())  $($_.Path | Split-Path -Leaf)" } |
+            Set-Content -LiteralPath (Join-Path $releaseDirectory 'SHA256SUMS.txt') -Encoding utf8
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
@@ -155,3 +180,5 @@ jobs:
             release/${{ steps.version.outputs.value }}/HK64S8x_C_IDE Setup ${{ steps.version.outputs.value }}.exe
             release/${{ steps.version.outputs.value }}/HK64S8x_C_IDE Setup ${{ steps.version.outputs.value }}.exe.blockmap
             release/${{ steps.version.outputs.value }}/HK64S8x_C_IDE ${{ steps.version.outputs.value }}.exe
+            release/${{ steps.version.outputs.value }}/HK64S8x_C_IDE-${{ steps.version.outputs.value }}-source.zip
+            release/${{ steps.version.outputs.value }}/HK64S8x_C_IDE-${{ steps.version.outputs.value }}-source.tar.gz

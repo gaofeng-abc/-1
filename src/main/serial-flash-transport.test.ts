@@ -173,4 +173,12 @@ describe('serial flash transport', () => {
 
     expect(port.closeCount).toBe(1);
   });
+
+  it('keeps asynchronous serial errors from becoming uncaught EventEmitter errors', async () => {
+    const port = new FakeSerialPort();
+    const transport = new SerialFlashTransport(port, { readTimeoutMs: 1 });
+
+    expect(() => port.emit('error', new Error('COM port disconnected'))).not.toThrow();
+    await expect(transport.readFrame()).resolves.toEqual({ ok: false, error: 'TIMEOUT' });
+  });
 });

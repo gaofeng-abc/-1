@@ -106,6 +106,7 @@ describe('project service', () => {
     expect(mainSource).toContain('PB_POE = 0xFF;');
     expect(mainSource).toContain('PA_PIO = 0x64;');
     expect(mainSource).toContain('PA_PIO = 0x20;');
+    expect(result.project.includePaths).toEqual([]);
     await expect(readFile(join(tempRoot, 'include', 'hk64s8x.h'), 'utf8')).rejects.toMatchObject({
       code: 'ENOENT'
     });
@@ -139,10 +140,8 @@ describe('project service', () => {
     await expect(loadProjectFromFile(examples[0].projectPath)).resolves.toMatchObject({
       project: {
         name: 'HK64S8x_Blink_C',
-        files: expect.arrayContaining([
-          { path: 'src/main.c', type: 'c', role: 'main' },
-          { path: 'include/hk64s8x.h', type: 'header', role: 'include' }
-        ])
+        files: [{ path: 'src/main.c', type: 'c', role: 'main' }],
+        includePaths: []
       }
     });
     await expect(buildProject(examples[0].projectPath)).resolves.toMatchObject({

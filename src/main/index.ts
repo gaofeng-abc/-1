@@ -40,7 +40,7 @@ import {
 import { registerKunAiIpcHandlers } from './kun-ai-ipc';
 import { KunAiWindowManager } from './kun-ai-window';
 import { KunIdeBridgeServer } from './kun-ide-bridge';
-import { getLatestGitHubRelease } from './update-service';
+import { getLatestGitHubRelease, isAllowedGitHubReleaseUrl } from './update-service';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const hardwareDebugService = new HardwareDebugService();
@@ -162,6 +162,16 @@ ipcMain.handle('app:openUserManual', () =>
       throw new Error(openError);
     }
     return { manualPath };
+  })
+);
+
+ipcMain.handle('app:openExternalUrl', (_event, value: unknown) =>
+  toIpcResult(async () => {
+    if (typeof value !== 'string' || !isAllowedGitHubReleaseUrl(value)) {
+      throw new Error('Only HTTPS GitHub release links can be opened from the IDE.');
+    }
+    await shell.openExternal(value);
+    return { url: value };
   })
 );
 

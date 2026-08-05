@@ -1,5 +1,6 @@
 const { execFileSync } = require('node:child_process');
-const { mkdirSync, readFileSync } = require('node:fs');
+const { createHash } = require('node:crypto');
+const { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 
 const packageJson = JSON.parse(readFileSync(resolve(process.cwd(), 'package.json'), 'utf8'));
@@ -26,3 +27,18 @@ for (const format of ['zip', 'tar.gz']) {
   );
   process.stdout.write(`Created ${outputPath}\n`);
 }
+
+const checksumLines = readdirSync(outputDirectory)
+  .filter((name) => name !== 'SHA256SUMS.txt')
+  .filter((name) => statSync(resolve(outputDirectory, name)).isFile())
+  .sort()
+  .map((name) => {
+    const digest = createHash('sha256')
+      .update(readFileSync(resolve(outputDirectory, name)))
+      .digest('hex');
+    return `${digest}  ${name}`;
+  });
+
+const checksumPath = resolve(outputDirectory, 'SHA256SUMS.txt');
+writeFileSync(checksumPath, `${checksumLines.join('\n')}\n`, 'utf8');
+process.stdout.write(`Created ${checksumPath}\n`);

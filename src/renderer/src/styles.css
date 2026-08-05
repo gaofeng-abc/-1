@@ -3979,6 +3979,13 @@ textarea:focus,
   color: #a52828;
 }
 
+.settings-error {
+  color: #a51c30;
+  background: #fff1f2;
+  border: 1px solid #f3b6c0;
+  padding: 8px 10px;
+}
+
 .reserved-settings-box {
   display: flex;
   align-items: center;
@@ -6228,6 +6235,13 @@ textarea:focus,
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--hk-border);
+}
+
+.update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 2px;
 }
 
 .update-status {

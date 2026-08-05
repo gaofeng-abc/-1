@@ -108,7 +108,6 @@ export async function createProjectOnDisk(
   }
 
   await mkdir(join(projectDirectory, 'src'), { recursive: true });
-  await mkdir(join(projectDirectory, 'include'), { recursive: true });
   await mkdir(join(projectDirectory, project.build.buildPath), { recursive: true });
   await writeFile(join(projectDirectory, 'src', 'main.c'), createStarterMainSource(), 'utf8');
 
@@ -180,7 +179,6 @@ export async function createBundledExampleProjectOnDisk(
     project.build.optimization = 'size';
 
     await mkdir(join(projectDirectory, 'src'), { recursive: true });
-    await mkdir(join(projectDirectory, 'include'), { recursive: true });
     await mkdir(join(projectDirectory, project.build.buildPath), { recursive: true });
     await writeFile(join(projectDirectory, 'src', 'main.c'), createBlinkExampleMainSource(), 'utf8');
     return saveProjectToFile(projectPath, project);
@@ -192,7 +190,6 @@ export async function createBundledExampleProjectOnDisk(
     const project = createDefaultProject('HK64S8x_Struct_Config_C');
 
     await mkdir(join(projectDirectory, 'src'), { recursive: true });
-    await mkdir(join(projectDirectory, 'include'), { recursive: true });
     await mkdir(join(projectDirectory, project.build.buildPath), { recursive: true });
     await writeFile(join(projectDirectory, 'src', 'main.c'), createStructConfigExampleMainSource(), 'utf8');
     return saveProjectToFile(projectPath, project);

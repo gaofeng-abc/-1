@@ -118,6 +118,26 @@ export const HK64S8X_HEADER_CODE = `/* Based on REG825 SFR definitions for HK64S
 #ifndef HK64S8X_H
 #define HK64S8X_H
 
+#define HK64S8X_SDK_VERSION_MAJOR 0
+#define HK64S8X_SDK_VERSION_MINOR 0
+#define HK64S8X_SDK_VERSION_PATCH 50
+
+/* Fixed-width aliases supported by the HK C frontend. */
+typedef unsigned char uint8_t;
+typedef char int8_t;
+typedef unsigned int uint16_t;
+typedef int int16_t;
+
+/* Common single-bit masks for register operations. */
+#define HK_BIT0 0x01
+#define HK_BIT1 0x02
+#define HK_BIT2 0x04
+#define HK_BIT3 0x08
+#define HK_BIT4 0x10
+#define HK_BIT5 0x20
+#define HK_BIT6 0x40
+#define HK_BIT7 0x80
+
 #define __SFR(addr) (*(volatile unsigned char *)(addr))
 
 /* Special function registers */

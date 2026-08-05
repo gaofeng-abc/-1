@@ -863,7 +863,20 @@ async function createPreparedFlashSession(
     }
 
     const service = createConfiguredFlashService(transport, flash);
-    const handshake = await prepareFlashSession(service);
+    let handshake: Awaited<ReturnType<typeof prepareFlashSession>>;
+    try {
+      handshake = await prepareFlashSession(service);
+    } catch (error) {
+      const logLines = service.getLog();
+      await closeFlashTransport(transport);
+      return {
+        ok: false,
+        code: 'FLASH_TRANSPORT_UNAVAILABLE',
+        message: getTransportOpenErrorDetail(error),
+        logLines,
+        portPath: resultPortPath
+      };
+    }
     if (handshake.ok) {
       return {
         ok: true,
@@ -928,7 +941,25 @@ async function createPreparedFlashSession(
     }
 
     const service = createConfiguredFlashService(transport, flash);
-    const handshake = await prepareFlashSession(service);
+    let handshake: Awaited<ReturnType<typeof prepareFlashSession>>;
+    try {
+      handshake = await prepareFlashSession(service);
+    } catch (error) {
+      const message = formatSerialOpenFailure(portPath, error);
+      lastMessage = message;
+      logLines.push(`[flash] ${portPath}: ${message}`);
+      await closeFlashTransport(transport);
+      if (!autoProbe) {
+        return {
+          ok: false,
+          code: 'FLASH_TRANSPORT_UNAVAILABLE',
+          message,
+          logLines,
+          portPath
+        };
+      }
+      continue;
+    }
     if (handshake.ok) {
       if (autoProbe) {
         logLines.push(`[flash] Auto-connected ${portPath}.`);

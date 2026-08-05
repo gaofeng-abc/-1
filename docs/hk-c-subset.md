@@ -23,14 +23,14 @@ void main(void)
 
 | 类别 | 当前能力 |
 |---|---|
-| 基本类型 | `char`、`unsigned char`、`int`、`unsigned int`，以及头文件声明的 `uint8_t` 等 typedef 别名 |
-| 变量 | 全局和局部变量、标量初始化、`const` / `volatile` / `static` 限定符 |
+| 基本类型 | `char`、`unsigned char`、`int`、`unsigned int`，以及公共 `hk64s8x.h` 声明的 `uint8_t`、`int8_t`、`uint16_t`、`int16_t` typedef 别名 |
+| 变量 | 全局和局部变量、标量初始化、`const` / `volatile` / `static` 限定符；简单具名 `enum` 变量按标量存储 |
 | 数组与结构体 | 一维定长数组、常量下标访问、命名 `struct` 的成员读写 |
 | 语句 | 赋值、空语句、`if` / `else`、`while`、`do/while`、`for`、`switch/case/default`、`break`、`continue` |
 | 运算 | `+ - * / %`、`& | ^ ~`、`<< >>`、`== != < <= > >=`、`&& || !`、`++ --`，以及相应复合赋值 |
 | 表达式 | 十进制、十六进制、二进制、一元负号、括号与嵌套表达式 |
 | 函数 | 无参数或最多 4 个 8 位参数的函数；`return;` 和 `return 0;`；普通函数互相调用 |
-| 预处理 | 展开可解析到的 `#include` 文件；简单整型常量 `#define` |
+| 预处理 | 展开可解析到的 `#include` 文件；简单整型常量 `#define`；简单具名 `enum` 常量；公共头文件路径由工具设置统一解析 |
 | SFR | 直接使用头文件中的寄存器名称，例如 `PA_POE`、`PA_PIO`、`T0_PS`、`IW1F` |
 
 ## 中断
@@ -58,7 +58,9 @@ void HK_ISR(void) interrupt 1
 - 数组长度必须是编译期常量，范围为 1 到 64。
 - 函数最多 4 个 8 位参数；16 位函数参数和非零返回值尚不支持。
 - 16 位变量可参与赋值、加减和自增自减；复杂的 16 位条件和运算会给出明确诊断，而不会静默生成错误机器码。
-- 不支持 `enum` 的完整语义、强制类型转换、三目运算符及 SDCC 的 `__code` / `__data` 地址空间属性。
+- 仅支持简单具名 `enum` 常量和 enum 标量变量；不支持匿名 enum、复杂枚举表达式或完整的 enum 类型兼容语义。
+- 不支持强制类型转换、三目运算符及 SDCC 的 `__code` / `__data` 地址空间属性。
+- 已配置的公共 `hk64s8x.h` 不可读时，构建会报告 `SDK_HEADER_INVALID`，不会静默改用工程内同名文件或另一份 SDK。
 
 ## 编译与诊断
 
