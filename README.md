@@ -9,6 +9,7 @@ HK64S8x C IDE 是面向自研 HK64S8x 系列 MCU 的 Windows C/ASM 开发环境�
 
 - 多文件 `.hkproj` 工程可生成 ASM、BIN、HEX、MAP、LST、SYM 和源码映射。
 - 每个 C 文件使用 `#include "hk64s8x.h"`，并由“工具 - C 公共头文件”指定同一份外部 SDK；工程内无需复制芯片头文件。
+- 公共 SDK 头文件除 SFR 寄存器外，还提供 `uint8_t`/`uint16_t`、布尔类型、位掩码、Timer 0 常量和无状态 GPIO/Timer 辅助函数；项目变量仍应在 `.c` 中定义，跨文件共享时使用 `extern` 声明。
 - 提供可定位到源码的编译诊断、书页式应用内手册、测试窗口、软件模拟和 GitHub Release 更新检查；发现新版本后可直接打开受保护的 GitHub 发布页或 Windows 安装包链接。
 - 附带 HK64S103 定时器、中断、PA0-PA5 输出及四位数码管扫描参考工程。
 

@@ -62,6 +62,10 @@ describe('HK Monaco language service helpers', () => {
       'switch',
       'typedef',
       'uint8_t',
+      'hk_bool',
+      'bool',
+      'true',
+      'false',
       'volatile',
       'return',
       'F_CPU',
@@ -86,6 +90,19 @@ describe('HK Monaco language service helpers', () => {
       kind: 'Function',
       insertText: 'initClock',
       documentation: 'Project symbol initClock'
+    });
+  });
+
+  it('provides common SDK masks and helper functions from hk64s8x.h', () => {
+    const completions = getHkCCompletionItems();
+
+    expect(completions.find((item) => item.label === 'HK_T0_FLAG_MASK')).toMatchObject({
+      kind: 'Variable',
+      insertText: 'HK_T0_FLAG_MASK'
+    });
+    expect(completions.find((item) => item.label === 'hk_gpio_a_write')).toMatchObject({
+      kind: 'Function',
+      insertText: 'hk_gpio_a_write($0)'
     });
   });
 

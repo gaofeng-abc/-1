@@ -23,7 +23,7 @@ void main(void)
 
 | 类别 | 当前能力 |
 |---|---|
-| 基本类型 | `char`、`unsigned char`、`int`、`unsigned int`，以及公共 `hk64s8x.h` 声明的 `uint8_t`、`int8_t`、`uint16_t`、`int16_t` typedef 别名 |
+| 基本类型 | `char`、`unsigned char`、`int`、`unsigned int`，以及公共 `hk64s8x.h` 声明的 `uint8_t`、`int8_t`、`uint16_t`、`int16_t`、`hk_bool`、`bool` typedef 别名 |
 | 变量 | 全局和局部变量、标量初始化、`const` / `volatile` / `static` 限定符；简单具名 `enum` 变量按标量存储 |
 | 数组与结构体 | 一维定长数组、常量下标访问、命名 `struct` 的成员读写 |
 | 语句 | 赋值、空语句、`if` / `else`、`while`、`do/while`、`for`、`switch/case/default`、`break`、`continue` |
@@ -32,6 +32,9 @@ void main(void)
 | 函数 | 无参数或最多 4 个 8 位参数的函数；`return;` 和 `return 0;`；普通函数互相调用 |
 | 预处理 | 展开可解析到的 `#include` 文件；简单整型常量 `#define`；简单具名 `enum` 常量；公共头文件路径由工具设置统一解析 |
 | SFR | 直接使用头文件中的寄存器名称，例如 `PA_POE`、`PA_PIO`、`T0_PS`、`IW1F` |
+| 公共 SDK 辅助 | `HK_BIT0` 至 `HK_BIT7`、Timer 0 常量、`hk_t0_clear_flag()`、`hk_t0_wait_overflow()` 以及 GPIO A/B 输出和写入辅助函数 |
+
+公共头文件只提供芯片 SDK 类型、宏、寄存器和无状态辅助函数，不定义项目运行变量。跨多个 `.c` 文件共享变量时，在头文件写 `extern` 声明，并在一个 `.c` 文件中保留唯一的变量定义。
 
 ## 中断
 

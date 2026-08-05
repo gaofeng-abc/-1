@@ -107,6 +107,28 @@ const asmOperandRegisters = ['A', 'R0', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7'
 const hkCPreprocessorDirectives = ['define', 'elif', 'else', 'endif', 'error', 'if', 'ifdef', 'ifndef', 'include', 'pragma', 'undef'];
 /** Recognized interrupt attribute (optional); preferred entry is *_ISR naming. */
 const hkCExtensionKeywords = ['__interrupt', 'interrupt'];
+const hkCSdkMacroDocs: Record<string, string> = {
+  HK_TRUE: 'HK SDK boolean value 1.',
+  HK_FALSE: 'HK SDK boolean value 0.',
+  HK_PORT_ALL_BITS: 'All eight GPIO bits: 0xFF.',
+  HK_PORT_LOW_NIBBLE: 'Low four GPIO bits: 0x0F.',
+  HK_PORT_HIGH_NIBBLE: 'High four GPIO bits: 0xF0.',
+  IW1F_T0IF: 'Timer 0 overflow flag mask for IW1F: 0x01.',
+  IW1E_T0IE: 'Timer 0 interrupt enable mask for IW1E: 0x01.',
+  HK_T0_FLAG_MASK: 'Timer 0 overflow flag mask: 0x01.',
+  HK_T0_INTERRUPT_ENABLE_MASK: 'Timer 0 interrupt enable mask: 0x01.',
+  HK_T0_PRESCALER_128: 'Timer 0 /128 prescaler setting: 0x1F.',
+  HK_T0_OVERFLOW_DEFAULT: 'Timer 0 default overflow value: 0xFF.',
+  HK_T0_ISR_VECTOR: 'Timer 0 interrupt vector number: 1.'
+};
+const hkCSdkFunctionDocs: Record<string, string> = {
+  hk_t0_clear_flag: 'Clear the Timer 0 overflow flag.',
+  hk_t0_wait_overflow: 'Wait for and clear the next Timer 0 overflow.',
+  hk_gpio_a_output: 'Set the Port A output-enable mask.',
+  hk_gpio_a_write: 'Write an 8-bit value to Port A.',
+  hk_gpio_b_output: 'Set the Port B output-enable mask.',
+  hk_gpio_b_write: 'Write an 8-bit value to Port B.'
+};
 const mojibakeNoteCodePoints = new Set([0x922b, 0xfffd, 0x951b, 0x20ac]);
 const instructionDocs = createInstructionDocs(instructionSetData as RawInstructionSet);
 const registerDocs = createRegisterDocs(registerSetData as RawRegisterSet);
@@ -178,6 +200,18 @@ export function getHkCCompletionItems(context: HkCCompletionContext = {}): HkCom
       kind: 'Variable' as const,
       insertText: register.name,
       documentation: formatRegisterCompletionDocumentation(register)
+    })),
+    ...Object.entries(hkCSdkMacroDocs).map(([name, documentation]) => ({
+      label: name,
+      kind: 'Variable' as const,
+      insertText: name,
+      documentation
+    })),
+    ...Object.entries(hkCSdkFunctionDocs).map(([name, documentation]) => ({
+      label: name,
+      kind: 'Function' as const,
+      insertText: `${name}($0)`,
+      documentation
     })),
     ...getHkCSnippetCompletionItems()
   ];
@@ -270,6 +304,8 @@ export function getHkCKeywords(): string[] {
     'int8_t',
     'uint16_t',
     'int16_t',
+    'hk_bool',
+    'bool',
     'void',
     'const',
     'volatile',
@@ -284,7 +320,9 @@ export function getHkCKeywords(): string[] {
     'case',
     'default',
     'break',
-    'continue'
+    'continue',
+    'true',
+    'false'
   ];
 }
 

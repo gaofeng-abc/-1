@@ -946,4 +946,35 @@ void main(void) {
     expect(asm).not.toContain('t0_init:');
     expect(asm).not.toContain('delay_200ms:');
   });
+
+  it('compiles common SDK types, masks, and GPIO helpers from the shared header', async () => {
+    const created = await createProjectOnDisk(tempRoot, 'HeaderConvenience');
+    await writeFile(
+      join(tempRoot, 'src', 'main.c'),
+      `#include "hk64s8x.h"
+bool ready;
+uint8_t level;
+void main(void) {
+    ready = false;
+    level = HK_T0_FLAG_MASK;
+    hk_gpio_a_output(HK_PORT_ALL_BITS);
+    hk_gpio_a_write(level);
+    hk_t0_clear_flag();
+    while (ready == false) {
+        ready = true;
+    }
+}
+`,
+      'utf8'
+    );
+
+    const result = await buildProject(created.projectPath);
+
+    expect(result.success).toBe(true);
+    expect(result.diagnostics.filter((diagnostic) => diagnostic.severity === 'error')).toEqual([]);
+    const asm = await readFile(join(tempRoot, 'build', 'main.asm'), 'utf8');
+    expect(asm).toContain('CALL hk_gpio_a_output');
+    expect(asm).toContain('CALL hk_gpio_a_write');
+    expect(asm).toContain('CALL hk_t0_clear_flag');
+  });
 });

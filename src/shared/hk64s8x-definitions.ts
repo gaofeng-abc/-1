@@ -120,13 +120,20 @@ export const HK64S8X_HEADER_CODE = `/* Based on REG825 SFR definitions for HK64S
 
 #define HK64S8X_SDK_VERSION_MAJOR 0
 #define HK64S8X_SDK_VERSION_MINOR 0
-#define HK64S8X_SDK_VERSION_PATCH 50
+#define HK64S8X_SDK_VERSION_PATCH 51
 
 /* Fixed-width aliases supported by the HK C frontend. */
 typedef unsigned char uint8_t;
 typedef char int8_t;
 typedef unsigned int uint16_t;
 typedef int int16_t;
+typedef unsigned char hk_bool;
+typedef unsigned char bool;
+
+#define HK_TRUE 1
+#define HK_FALSE 0
+#define true 1
+#define false 0
 
 /* Common single-bit masks for register operations. */
 #define HK_BIT0 0x01
@@ -137,6 +144,18 @@ typedef int int16_t;
 #define HK_BIT5 0x20
 #define HK_BIT6 0x40
 #define HK_BIT7 0x80
+
+/* Common register masks and documented Timer 0 defaults. */
+#define HK_PORT_ALL_BITS 0xFF
+#define HK_PORT_LOW_NIBBLE 0x0F
+#define HK_PORT_HIGH_NIBBLE 0xF0
+#define IW1F_T0IF 0x01
+#define IW1E_T0IE 0x01
+#define HK_T0_FLAG_MASK 0x01
+#define HK_T0_INTERRUPT_ENABLE_MASK 0x01
+#define HK_T0_PRESCALER_128 0x1F
+#define HK_T0_OVERFLOW_DEFAULT 0xFF
+#define HK_T0_ISR_VECTOR 1
 
 #define __SFR(addr) (*(volatile unsigned char *)(addr))
 
@@ -230,9 +249,26 @@ typedef int int16_t;
  * delay_200ms() is approximately 200 ms when SCK is 2 MHz. */
 static void t0_init(void)
 {
-    T0_PS = 0x1F;
-    T0_OVR = 0xFF;
+    T0_PS = HK_T0_PRESCALER_128;
+    T0_OVR = HK_T0_OVERFLOW_DEFAULT;
     IW1F = IW1F & 0xFE;
+}
+
+static void hk_t0_clear_flag(void)
+{
+    IW1F = IW1F & 0xFE;
+}
+
+static void hk_t0_wait_overflow(void)
+{
+    unsigned char overflow;
+
+    overflow = IW1F & HK_T0_FLAG_MASK;
+    while (overflow == 0) {
+        overflow = IW1F & HK_T0_FLAG_MASK;
+        ;
+    }
+    hk_t0_clear_flag();
 }
 
 static void delay_200ms(void)
@@ -251,6 +287,27 @@ static void delay_200ms(void)
         IW1F = IW1F & 0xFE;
         count--;
     }
+}
+
+/* Simple GPIO helpers. They write the existing SFRs and do not allocate state. */
+static void hk_gpio_a_output(unsigned char mask)
+{
+    PA_POE = mask;
+}
+
+static void hk_gpio_a_write(unsigned char value)
+{
+    PA_PIO = value;
+}
+
+static void hk_gpio_b_output(unsigned char mask)
+{
+    PB_POE = mask;
+}
+
+static void hk_gpio_b_write(unsigned char value)
+{
+    PB_PIO = value;
 }
 
 /* Compatibility aliases */
