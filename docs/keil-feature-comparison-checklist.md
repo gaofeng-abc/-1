@@ -33,7 +33,7 @@
 | 串口波特率、停止位、校验位 | Flash 配置 | 已具备 | 用不同参数打开串口 |
 | 连接测试与芯片信息 | Target Connection | 已具备 | `GET_DEVICE_INFO` 返回芯片/版本 |
 | MTP 分块写入、进度与日志 | Download | 已具备 | 写入时显示百分比和 TX/RX 日志 |
-| MTP 写后在线读回校验 | Verify | 已具备（本轮补齐，默认开启） | 每块 `CMD_MTP_READ` 与 BIN 比较 |
+| MTP 写后在线读回校验 | Verify | 已具备（默认关闭，主动开启后校验） | 每块 `CMD_MTP_READ` 与 BIN 比较 |
 | OPTION 写入和读回差异 | Option Bytes | 已具备 | 显示地址、期望值、实际值及位字段 |
 | 离线下载与离线校验 | Offline Download | 已具备 | 走离线协议并查看结果 |
 | 取消烧录 | Cancel | 已具备，待真机验收 | 中止后续分块、读回校验和复位，并安全关闭串口 |
@@ -41,7 +41,7 @@
 
 ### 烧录执行顺序
 
-- [x] 默认启用 MTP 写后读回校验，允许在 Writer Config 或 Target Options 关闭。
+- [x] 支持 MTP 写后读回校验，默认关闭，允许在 Writer Config 或 Target Options 主动开启。
 - [x] 在线校验失败显示 `地址 + 期望值 + 实际值 + 所在阶段`。
 - [x] 实现协作式取消，取消后禁止报告“烧录成功”；自动测试覆盖 MTP 和离线下载。
 - [ ] 真机验证：自动识别 COM、连接测试、写 MTP、读回校验、OPTION 写读、拔插恢复。

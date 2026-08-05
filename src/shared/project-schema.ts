@@ -68,7 +68,7 @@ export interface HkProjectV2 {
     requireHandshake?: boolean;
     /** Optional TARGET_POWER_RESET before MTP programming. */
     resetBeforeMtp?: boolean;
-    /** Read MTP back after programming and compare every byte. Default true. */
+    /** Read MTP back after programming and compare every byte. Opt-in; default false. */
     verifyAfterMtp?: boolean;
     /**
      * When sources changed after last build:
@@ -175,7 +175,9 @@ export function createDefaultProject(name: string): HkProjectV2 {
       retryCount: 3,
       requireHandshake: false,
       resetBeforeMtp: false,
-      verifyAfterMtp: true,
+      // MTP read-back is opt-in until CMD_MTP_READ is validated on the target
+      // chip. A successful write ACK remains the default programming result.
+      verifyAfterMtp: false,
       staleBuildPolicy: 'block',
       programOptionAfterMtp: false
     }

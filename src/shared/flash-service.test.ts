@@ -254,7 +254,7 @@ describe('FlashService', () => {
     expect(getBusyRetryDelayMs(1, 0)).toBe(0);
   });
 
-  it('programs MTP in 256-byte chunks, verifies by read-back, and resets the target', async () => {
+  it('programs MTP in 256-byte chunks and verifies read-back in 128-byte chunks', async () => {
     const image = Uint8Array.from({ length: 300 }, (_, index) => index & 0xff);
     const transport = new MemoryFlashTransport([
       { ok: true, frame: { command: getResponseCommand(FLASH_COMMANDS.CMD_ENTER_PROG_MODE), payload: Uint8Array.from([0x00]) } },
@@ -264,7 +264,14 @@ describe('FlashService', () => {
         ok: true,
         frame: {
           command: getResponseCommand(FLASH_COMMANDS.CMD_MTP_READ),
-          payload: Uint8Array.from([0x00, ...image.slice(0, 256)])
+          payload: Uint8Array.from([0x00, ...image.slice(0, 128)])
+        }
+      },
+      {
+        ok: true,
+        frame: {
+          command: getResponseCommand(FLASH_COMMANDS.CMD_MTP_READ),
+          payload: Uint8Array.from([0x00, ...image.slice(128, 256)])
         }
       },
       {
@@ -294,6 +301,7 @@ describe('FlashService', () => {
       FLASH_COMMANDS.CMD_ENTER_PROG_MODE,
       FLASH_COMMANDS.CMD_MTP_WRITE,
       FLASH_COMMANDS.CMD_MTP_WRITE,
+      FLASH_COMMANDS.CMD_MTP_READ,
       FLASH_COMMANDS.CMD_MTP_READ,
       FLASH_COMMANDS.CMD_MTP_READ,
       FLASH_COMMANDS.CMD_TARGET_POWER_RESET

@@ -38,7 +38,7 @@ describe('project schema', () => {
     expect(project.flash.timeoutMs).toBe(300);
     expect(project.flash.retryCount).toBe(3);
     expect(project.flash.requireHandshake).toBe(false);
-    expect(project.flash.verifyAfterMtp).toBe(true);
+    expect(project.flash.verifyAfterMtp).toBe(false);
     expect(project.flash.staleBuildPolicy).toBe('block');
   });
 
@@ -54,7 +54,7 @@ describe('project schema', () => {
 
     expect(project.flash.timeoutMs).toBe(50);
     expect(project.flash.retryCount).toBe(20);
-    expect(project.flash.verifyAfterMtp).toBe(true);
+    expect(project.flash.verifyAfterMtp).toBe(false);
   });
 
   it('keeps an explicit MTP read-back verification choice', () => {

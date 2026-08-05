@@ -139,6 +139,15 @@ describe('flash program service', () => {
 
   it('programs the built BIN through FlashService when a transport is provided', async () => {
     const created = await createProjectOnDisk(tempRoot, 'Program');
+    await writeFile(
+      created.projectPath,
+      JSON.stringify(
+        { ...created.project, flash: { ...created.project.flash, verifyAfterMtp: true } },
+        null,
+        2
+      ),
+      'utf8'
+    );
     await buildProject(created.projectPath);
     const image = await readFile(join(tempRoot, 'build', 'main.bin'));
     const mtpImage = padTestMtpImage(image);
@@ -256,7 +265,8 @@ describe('flash program service', () => {
           flash: {
             ...created.project.flash,
             comPort: 'COM3',
-            portMode: 'auto'
+            portMode: 'auto',
+            verifyAfterMtp: true
           }
         },
         null,
@@ -277,7 +287,7 @@ describe('flash program service', () => {
       ack(FLASH_COMMANDS.CMD_DEVICE_RESET),
       ack(FLASH_COMMANDS.CMD_ENTER_PROG_MODE),
       ...mtpWriteAcks(mtpImage, 254),
-      ...mtpReadAcks(mtpImage, 254),
+      ...mtpReadAcks(mtpImage),
       ack(FLASH_COMMANDS.CMD_TARGET_POWER_RESET)
     ]);
     const ports = { COM3: badPort, COM6: goodPort };
@@ -357,7 +367,8 @@ describe('flash program service', () => {
           flash: {
             ...created.project.flash,
             timeoutMs: 777,
-            retryCount: 1
+            retryCount: 1,
+            verifyAfterMtp: true
           }
         },
         null,
@@ -404,7 +415,7 @@ describe('flash program service', () => {
       ack(FLASH_COMMANDS.CMD_DEVICE_RESET),
       ack(FLASH_COMMANDS.CMD_ENTER_PROG_MODE),
       ...mtpWriteAcks(mtpImage, 254),
-      ...mtpReadAcks(mtpImage, 254),
+      ...mtpReadAcks(mtpImage),
       ack(FLASH_COMMANDS.CMD_TARGET_POWER_RESET)
     ]);
 
@@ -460,7 +471,8 @@ describe('flash program service', () => {
           ...created.project,
           flash: {
             ...created.project.flash,
-            programOptionAfterMtp: true
+            programOptionAfterMtp: true,
+            verifyAfterMtp: true
           }
         },
         null,
@@ -647,7 +659,8 @@ describe('flash program service', () => {
           ...created.project,
           flash: {
             ...created.project.flash,
-            staleBuildPolicy: 'warn'
+            staleBuildPolicy: 'warn',
+            verifyAfterMtp: true
           }
         },
         null,
@@ -985,7 +998,7 @@ function mtpWriteAcks(image: Uint8Array | Buffer, chunkBytes = 256): FlashTransp
 }
 
 /** One MTP_READ frame containing the matching bytes per verification chunk. */
-function mtpReadAcks(image: Uint8Array | Buffer, chunkBytes = 256): FlashTransportReadResult[] {
+function mtpReadAcks(image: Uint8Array | Buffer, chunkBytes = 128): FlashTransportReadResult[] {
   const reads: FlashTransportReadResult[] = [];
   for (let offset = 0; offset < image.length; offset += chunkBytes) {
     reads.push(ack(FLASH_COMMANDS.CMD_MTP_READ, [...image.slice(offset, offset + chunkBytes)]));

@@ -242,7 +242,9 @@ export async function programProjectMtp(
     const result = await session.service.programMtp(mtpImage, {
       ...optionProgramming,
       maxPayloadLength: session.deviceInfo.maxPayloadLength,
-      verifyAfterProgram: loaded.project.flash.verifyAfterMtp !== false,
+      // Read-back verification is opt-in. This keeps legacy projects usable
+      // while preserving strict verification for projects that explicitly enable it.
+      verifyAfterProgram: loaded.project.flash.verifyAfterMtp === true,
       deviceResetBeforeProgram: true,
       resetBeforeProgram: options.resetBeforeProgram ?? loaded.project.flash.resetBeforeMtp ?? false,
       onProgress: options.onProgress,

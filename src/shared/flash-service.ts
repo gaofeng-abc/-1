@@ -334,7 +334,10 @@ export class FlashService {
     if (options.verifyAfterProgram !== false && totalBytes > 0) {
       this.throwIfCancelled();
       report('verifying', totalBytes, totalBytes);
-      const verify = await this.verifyMtpImage(image, chunkBytes);
+      const verify = await this.verifyMtpImage(
+        image,
+        Math.min(chunkBytes, FLASH_PROTOCOL.MTP_VERIFY_CHUNK_BYTES)
+      );
       if (!verify.ok) {
         return fail(verify.failedAt ?? 'mtp-verify', verify);
       }

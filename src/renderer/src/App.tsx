@@ -3577,25 +3577,27 @@ function WorkbenchDialog({
           ) : null}
         </div>
         <footer>
-          {kind === 'target-options' ? (
+          {kind === 'target-options' || kind === 'writer-config' ? (
             <>
-              <button
-                className="panel-inline-button"
-                onClick={() => {
-                  const defaults = createDefaultProject(state.projectName);
-                  panelActions.onTargetOptionsChange({
-                    target: defaults.target,
-                    build: defaults.build,
-                    debug: defaults.debug,
-                    flash: defaults.flash,
-                    includePaths: defaults.includePaths,
-                    defines: defaults.defines
-                  });
-                }}
-              >
-                <RefreshCw size={13} />
-                <span>{state.interfaceSettings.language === 'zh-CN' ? '\u6062\u590d\u9ed8\u8ba4' : 'Defaults'}</span>
-              </button>
+              {kind === 'target-options' ? (
+                <button
+                  className="panel-inline-button"
+                  onClick={() => {
+                    const defaults = createDefaultProject(state.projectName);
+                    panelActions.onTargetOptionsChange({
+                      target: defaults.target,
+                      build: defaults.build,
+                      debug: defaults.debug,
+                      flash: defaults.flash,
+                      includePaths: defaults.includePaths,
+                      defines: defaults.defines
+                    });
+                  }}
+                >
+                  <RefreshCw size={13} />
+                  <span>{state.interfaceSettings.language === 'zh-CN' ? '\u6062\u590d\u9ed8\u8ba4' : 'Defaults'}</span>
+                </button>
+              ) : null}
               <button className="panel-inline-button" onClick={onClose}>
                 <span>{state.interfaceSettings.language === 'zh-CN' ? '\u53d6\u6d88' : 'Cancel'}</span>
               </button>

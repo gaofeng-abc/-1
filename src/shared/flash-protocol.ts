@@ -7,8 +7,10 @@ export const FLASH_PROTOCOL = {
   COMMAND_TIMEOUT_MS: 500,
   TRANSPORT_RETRY_COUNT: 3,
   OPTION_MAX_PAYLOAD_LENGTH: 32,
-  /** MTP program/verify chunk size in bytes (128 words). */
-  MTP_CHUNK_BYTES: 256
+  /** MTP write chunk size in bytes (128 words). */
+  MTP_CHUNK_BYTES: 256,
+  /** Conservative read-back chunk size accepted by older writer firmware. */
+  MTP_VERIFY_CHUNK_BYTES: 128
 } as const;
 
 export type FlashBytes = Uint8Array<ArrayBufferLike>;
