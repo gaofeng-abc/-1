@@ -1,7 +1,11 @@
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { basename, dirname, join, normalize } from 'node:path';
-import { createHk64s8xTargetHeaderCode, HK64S8X_HEADER_CODE } from '../shared/hk64s8x-definitions';
+import {
+  createHk64s8xTargetHeaderCode,
+  HK64S8X_HEADER_CODE,
+  HK64S8X_SDK_VERSION
+} from '../shared/hk64s8x-definitions';
 import { stripUtf8Bom } from '../shared/text-encoding';
 
 export interface SdkHeaderServiceOptions {
@@ -39,7 +43,7 @@ export function configureSdkHeaderService(options: SdkHeaderServiceOptions): voi
 
 export function getDefaultSdkHeaderPath(): string {
   if (!configuredUserDataPath) return '';
-  return join(configuredUserDataPath, 'sdk', 'generated', 'hk64s8x.h');
+  return join(configuredUserDataPath, 'sdk', 'versions', HK64S8X_SDK_VERSION, 'generated', 'hk64s8x.h');
 }
 
 export async function ensureDefaultSdkHeader(): Promise<string> {
@@ -48,7 +52,9 @@ export async function ensureDefaultSdkHeader(): Promise<string> {
 
   try {
     const current = stripUtf8Bom(await readFile(headerPath, 'utf8'));
-    if (current === HK64S8X_HEADER_CODE) return headerPath;
+    if (current === HK64S8X_HEADER_CODE || compareSdkVersion(readSdkVersion(current), HK64S8X_SDK_VERSION) >= 0) {
+      return headerPath;
+    }
   } catch {
     // Missing or unreadable file falls through to refresh.
   }
@@ -61,7 +67,10 @@ export async function ensureDefaultSdkHeader(): Promise<string> {
 
 export async function getSdkHeaderConfig(): Promise<SdkHeaderConfig> {
   const defaultHeaderPath = await ensureDefaultSdkHeader();
-  const configuredHeaderPath = normalizeHeaderPath((await readIdeSettings()).sdkHeaderPath);
+  const configuredPath = normalizeHeaderPath((await readIdeSettings()).sdkHeaderPath);
+  // A previous release stored its generated default here. Treat it as stale
+  // state so a new IDE uses its isolated, versioned SDK instead of the old file.
+  const configuredHeaderPath = isLegacyDefaultHeaderPath(configuredPath) ? '' : configuredPath;
   const configuredExists = configuredHeaderPath ? await exists(configuredHeaderPath) : false;
   const defaultExists = defaultHeaderPath ? await exists(defaultHeaderPath) : false;
   const configuredButUnavailable = Boolean(configuredHeaderPath && !configuredExists);
@@ -151,6 +160,33 @@ export async function loadSdkHeaderInclude(targetMcu = 'HK64S103'): Promise<SdkH
 function getSettingsPath(): string {
   if (!configuredUserDataPath) return '';
   return join(configuredUserDataPath, 'ide-settings.json');
+}
+
+function getLegacyDefaultHeaderPath(): string {
+  if (!configuredUserDataPath) return '';
+  return join(configuredUserDataPath, 'sdk', 'generated', 'hk64s8x.h');
+}
+
+function isLegacyDefaultHeaderPath(path: string): boolean {
+  const legacyPath = getLegacyDefaultHeaderPath();
+  return Boolean(legacyPath && path && normalize(path).toLowerCase() === normalize(legacyPath).toLowerCase());
+}
+
+function readSdkVersion(source: string): string | null {
+  const major = /HK64S8X_SDK_VERSION_MAJOR\s+(\d+)/.exec(source)?.[1];
+  const minor = /HK64S8X_SDK_VERSION_MINOR\s+(\d+)/.exec(source)?.[1];
+  const patch = /HK64S8X_SDK_VERSION_PATCH\s+(\d+)/.exec(source)?.[1];
+  return major && minor && patch ? `${major}.${minor}.${patch}` : null;
+}
+
+function compareSdkVersion(left: string | null, right: string): number {
+  if (!left) return -1;
+  const leftParts = left.split('.').map(Number);
+  const rightParts = right.split('.').map(Number);
+  for (let index = 0; index < 3; index += 1) {
+    if (leftParts[index] !== rightParts[index]) return leftParts[index] - rightParts[index];
+  }
+  return 0;
 }
 
 async function readIdeSettings(): Promise<IdeSettingsFile> {

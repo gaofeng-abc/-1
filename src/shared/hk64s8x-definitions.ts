@@ -114,13 +114,16 @@ export const HK64S8X_REGISTER_ADDRESSES = {
   P1_DATA: 0x0078
 } as const satisfies Record<string, number>;
 
+/** The SDK is versioned with the IDE release so older IDEs cannot overwrite it. */
+export const HK64S8X_SDK_VERSION = '0.0.52';
+
 export const HK64S8X_HEADER_CODE = `/* Based on REG825 SFR definitions for HK64S8x/HK8S8110x targets. */
 #ifndef HK64S8X_H
 #define HK64S8X_H
 
 #define HK64S8X_SDK_VERSION_MAJOR 0
 #define HK64S8X_SDK_VERSION_MINOR 0
-#define HK64S8X_SDK_VERSION_PATCH 51
+#define HK64S8X_SDK_VERSION_PATCH 52
 
 /* Fixed-width aliases supported by the HK C frontend. */
 typedef unsigned char uint8_t;
