@@ -25,10 +25,14 @@ describe('Kun runtime staging script', () => {
     const script = readFileSync(resolve(process.cwd(), 'scripts/build-kun-runtime.cjs'), 'utf8');
 
     expect(script).toContain('kun-runtime-stage-v10');
-    expect(script).toContain('stageVersion = 11');
+    expect(script).toContain('stageVersion = 12');
     expect(script).toContain('ideHostRootDependencies');
     expect(script).toContain('kunServeDependencies');
     expect(script).toContain('pruneClaudeAgentSdkBinaries');
+    expect(script).toContain('postcss.config.js');
+    expect(script).toContain('tailwind.config.js');
+    expect(script).toContain('assertTailwindRendererStyles');
+    expect(script).toContain('Tailwind CSS was not expanded correctly');
     expect(script).toContain('--omit=optional');
     expect(script).not.toContain("copyRequiredEntry('resources')");
   });

@@ -61,6 +61,8 @@ export interface KunRootPathOptions {
   dirname: string;
   resourcesPath: string;
   userDataPath: string;
+  /** The packaged app version used to isolate extracted Kun runtimes. */
+  appVersion?: string;
   envKunRoot?: string;
   exists: (path: string) => boolean;
 }
@@ -596,7 +598,12 @@ export function resolveKunRootPath(
 
   if (options.isPackaged) {
     const bundledRoot = join(options.resourcesPath, 'Kun-0.2.23');
-    const userRuntimeRoot = join(options.userDataPath, 'kun-runtime', 'Kun-0.2.23');
+    const userRuntimeRoot = join(
+      options.userDataPath,
+      'kun-runtime',
+      options.appVersion ? sanitizeRuntimeVersion(options.appVersion) : '',
+      'Kun-0.2.23'
+    );
 
     if (
       isPackagedKunRuntimeReady({
@@ -635,9 +642,14 @@ function resolveKunRoot(): string {
     dirname: moduleDirname,
     resourcesPath: process.resourcesPath ?? resolve(process.cwd()),
     userDataPath: electronApp?.getPath ? electronApp.getPath('userData') : '',
+    appVersion: electronApp?.getVersion ? electronApp.getVersion() : undefined,
     envKunRoot: process.env.HK_KUN_ROOT,
     exists: existsSync
   });
+}
+
+function sanitizeRuntimeVersion(version: string): string {
+  return version.trim().replace(/[^a-zA-Z0-9._-]/g, '_') || 'unknown';
 }
 
 /** @deprecated Nested Electron GUI launch is no longer used. */
@@ -692,7 +704,11 @@ async function ensurePackagedKunRuntimeOnce(): Promise<KunRuntimePrepareResult> 
   }
 
   const archivePath = join(process.resourcesPath, 'Kun-0.2.23-runtime.zip');
-  const runtimeParent = join(app.getPath('userData'), 'kun-runtime');
+  const runtimeParent = join(
+    app.getPath('userData'),
+    'kun-runtime',
+    sanitizeRuntimeVersion(app.getVersion())
+  );
   const archiveStamp = createKunRuntimeArchiveStamp(archivePath, app.getVersion());
   const installedStamp = await readKunRuntimeArchiveStamp(runtimeParent);
   const userRuntimeRoot = join(runtimeParent, 'Kun-0.2.23');

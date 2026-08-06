@@ -34,7 +34,7 @@ const stageMarkerPath = join(stageRoot, '.kun-runtime-stage.json');
 const archivePath = join(buildRoot, 'Kun-0.2.23-runtime.zip');
 const archiveTempPath = `${archivePath}.tmp`;
 const archiveMarkerPath = join(buildRoot, '.kun-runtime-archive.json');
-const stageVersion = 11;
+const stageVersion = 12;
 
 // Only packages that ide-host.js + its shared main chunk still externalize.
 // Renderer UI deps are already bundled into out/renderer — do not reinstall them.
@@ -63,6 +63,8 @@ const trackedInputPaths = [
   'package.json',
   'package-lock.json',
   'electron.vite.config.ts',
+  'postcss.config.js',
+  'tailwind.config.js',
   'tsconfig.json',
   'tsconfig.node.json',
   'tsconfig.web.json',
@@ -91,6 +93,7 @@ function main() {
 
 function buildStage() {
   run(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['--prefix', kunRoot, 'run', 'build']);
+  assertTailwindRendererStyles();
 
   rmSync(stageRoot, { recursive: true, force: true });
   mkdirSync(stagedKunRoot, { recursive: true });
@@ -122,6 +125,30 @@ function buildStage() {
     JSON.stringify({ stageVersion, generatedAt: new Date().toISOString(), root: stagedKunRoot }, null, 2)
   );
   console.log(`Kun runtime stage written: ${stagedKunRoot}`);
+}
+
+function assertTailwindRendererStyles() {
+  const rendererHtmlPath = join(kunRoot, 'out', 'renderer', 'index.html');
+  const rendererHtml = readFileSync(rendererHtmlPath, 'utf8');
+  const cssHrefMatch = /<link\b[^>]*\bhref=["']([^"']*\/assets\/index-[^"']+\.css)["'][^>]*>/i.exec(
+    rendererHtml
+  );
+  if (!cssHrefMatch) {
+    throw new Error(`Kun renderer stylesheet link was not found: ${rendererHtmlPath}`);
+  }
+
+  const cssPath = join(dirname(rendererHtmlPath), cssHrefMatch[1]);
+  const stylesheet = readFileSync(cssPath, 'utf8');
+  if (
+    stylesheet.includes('@tailwind') ||
+    !stylesheet.includes('.text-\\[13px\\]') ||
+    !stylesheet.includes('.rounded-\\[6px\\]')
+  ) {
+    throw new Error(
+      `Kun renderer Tailwind CSS was not expanded correctly: ${cssPath}. ` +
+        'Check postcss.config.js and tailwind.config.js before packaging.'
+    );
+  }
 }
 
 function slimStagedRootPackageJson() {

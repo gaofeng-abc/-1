@@ -318,6 +318,32 @@ describe('Kun AI window launcher', () => {
     expect(root).toBe('D:\\Program Files\\HK64S8x_C_IDE\\resources\\Kun-0.2.23');
   });
 
+  it('isolates packaged Kun runtime extraction by app version', () => {
+    const userRoot = 'C:/Users/test/AppData/Roaming/HK64S8x_C_IDE/kun-runtime/0.0.54/Kun-0.2.23';
+    const readyFiles = new Set([
+      `${userRoot}/package.json`,
+      `${userRoot}/node_modules`,
+      `${userRoot}/out/main/ide-host.js`,
+      `${userRoot}/out/renderer/index.html`,
+      `${userRoot}/out/preload/index.cjs`,
+      `${userRoot}/kun/dist/cli/serve-entry.js`
+    ]);
+    const root = resolveKunRootPath({
+      isPackaged: true,
+      cwd: 'D:/Project/HK_C_Compiler2',
+      dirname: 'D:/Program Files/HK64S8x_C_IDE/resources/app.asar/out/main',
+      resourcesPath: 'D:/Program Files/HK64S8x_C_IDE/resources',
+      userDataPath: 'C:/Users/test/AppData/Roaming/HK64S8x_C_IDE',
+      appVersion: '0.0.54',
+      envKunRoot: undefined,
+      exists: (path) => readyFiles.has(path.replace(/\\/g, '/'))
+    });
+
+    expect(root.replace(/\\/g, '/')).toBe(
+      'C:/Users/test/AppData/Roaming/HK64S8x_C_IDE/kun-runtime/0.0.54/Kun-0.2.23'
+    );
+  });
+
   it('prefers a ready bundled Kun runtime over a user-data extract', () => {
     const bundled = 'D:/Program Files/HK64S8x_C_IDE/resources/Kun-0.2.23';
     const user = 'C:/Users/test/AppData/Roaming/HK64S8x_C_IDE/kun-runtime/Kun-0.2.23';
