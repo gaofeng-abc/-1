@@ -1,7 +1,7 @@
 {
   "name": "hk64s8x-c-compiler-ide",
   "productName": "HK64S8x_C_IDE",
-  "version": "0.0.53",
+  "version": "0.0.54",
   "private": true,
   "type": "module",
   "description": "Electron + React + TypeScript IDE for HK64S8x C/ASM development.",
@@ -24,7 +24,7 @@
     "appId": "com.hk64s8x.compiler.ide",
     "productName": "HK64S8x_C_IDE",
     "directories": {
-      "output": "release/0.0.53"
+      "output": "release/0.0.54"
     },
     "compression": "maximum",
     "afterPack": "scripts/after-pack.cjs",

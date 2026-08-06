@@ -240,6 +240,8 @@ export class KunAiWindowManager {
       };
     }
 
+    await injectKunRendererStyles(window, rendererHtml);
+
     if (!hidden) {
       bringWindowToFront(window);
     }
@@ -461,6 +463,48 @@ export function resolveKunPreloadPath(kunRoot: string, exists: (path: string) =>
   const cjsPath = join(kunRoot, 'out', 'preload', 'index.cjs');
   if (exists(cjsPath)) return cjsPath;
   return join(kunRoot, 'out', 'preload', 'index.mjs');
+}
+
+/**
+ * The bundled Kun renderer is opened from file://. Some Electron builds can
+ * render its module script but skip the linked stylesheet, leaving the UI in
+ * browser-default controls. Keep the link for normal browsers and inject the
+ * same local CSS from the host as a reliable fallback.
+ */
+async function injectKunRendererStyles(window: BrowserWindow, rendererHtml: string): Promise<void> {
+  try {
+    const rendererHtmlSource = await readFile(rendererHtml, 'utf8');
+    for (const stylesheetPath of collectKunRendererStylesheetPaths(rendererHtml, rendererHtmlSource)) {
+      const stylesheet = await readFile(stylesheetPath, 'utf8');
+      await window.webContents.insertCSS(stylesheet);
+    }
+  } catch (error) {
+    // The regular link tag remains available. Do not prevent Kun from opening
+    // when an optional stylesheet fallback cannot be injected.
+    console.warn('[kun] failed to inject renderer stylesheet fallback:', error);
+  }
+}
+
+export function collectKunRendererStylesheetPaths(rendererHtml: string, html: string): string[] {
+  const rendererDirectory = dirname(rendererHtml);
+  const paths = new Set<string>();
+  const linkTags = html.match(/<link\b[^>]*>/gi) ?? [];
+
+  for (const tag of linkTags) {
+    const rel = readHtmlAttribute(tag, 'rel');
+    const href = readHtmlAttribute(tag, 'href');
+    if (!rel?.split(/\s+/).some((value) => value.toLowerCase() === 'stylesheet') || !href) continue;
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) continue;
+    paths.add(resolve(rendererDirectory, href));
+  }
+
+  return [...paths];
+}
+
+function readHtmlAttribute(tag: string, name: string): string | undefined {
+  const pattern = new RegExp(`\\b${name}\\s*=\\s*(?:\"([^\"]*)\"|'([^']*)'|([^\\s>]+))`, 'i');
+  const match = pattern.exec(tag);
+  return match?.[1] ?? match?.[2] ?? match?.[3];
 }
 
 async function loadKunIdeHostModule(kunRoot: string): Promise<KunIdeHostModule> {

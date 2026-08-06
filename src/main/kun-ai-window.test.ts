@@ -8,6 +8,7 @@ import {
   createKunAiWindowEnvironment,
   createKunGuiLaunch,
   createKunRuntimeArchiveStamp,
+  collectKunRendererStylesheetPaths,
   createKunRuntimeExtractRequest,
   formatNativeKunAgentsBlock,
   isPackagedKunRuntimeReady,
@@ -21,6 +22,24 @@ import {
 } from './kun-ai-window';
 
 describe('Kun AI window launcher', () => {
+  it('collects local renderer stylesheets for the file:// fallback', () => {
+    const rendererHtml = 'C:/Users/test/AppData/Roaming/HK64S8x_C_IDE/kun-runtime/Kun-0.2.23/out/renderer/index.html';
+    const stylesheets = collectKunRendererStylesheetPaths(
+      rendererHtml,
+      [
+        '<link rel="stylesheet" crossorigin href="./assets/index-A.css">',
+        '<link href="./assets/terminal-B.css" rel="stylesheet">',
+        '<link rel="icon" href="./assets/icon.svg">',
+        '<link rel="stylesheet" href="https://example.test/remote.css">'
+      ].join('\n')
+    ).map((path) => path.replace(/\\/g, '/'));
+
+    expect(stylesheets).toEqual([
+      'C:/Users/test/AppData/Roaming/HK64S8x_C_IDE/kun-runtime/Kun-0.2.23/out/renderer/assets/index-A.css',
+      'C:/Users/test/AppData/Roaming/HK64S8x_C_IDE/kun-runtime/Kun-0.2.23/out/renderer/assets/terminal-B.css'
+    ]);
+  });
+
   it('uses a shell for Windows command shims', () => {
     const launch = createKunGuiLaunch({
       kunRoot: 'C:/Kun-0.2.23',
